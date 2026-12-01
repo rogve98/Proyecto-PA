@@ -3,6 +3,9 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/ProyectoPa.iml" filepath="$PROJECT_DIR$/ProyectoPa.iml" />
+      <module fileurl="file://$PROJECT_DIR$/comun/comun.iml" filepath="$PROJECT_DIR$/comun/comun.iml" />
+      <module fileurl="file://$PROJECT_DIR$/concurrente/concurrente.iml" filepath="$PROJECT_DIR$/concurrente/concurrente.iml" />
+      <module fileurl="file://$PROJECT_DIR$/secuencial/secuencial.iml" filepath="$PROJECT_DIR$/secuencial/secuencial.iml" />
     </modules>
   </component>
 </project>
