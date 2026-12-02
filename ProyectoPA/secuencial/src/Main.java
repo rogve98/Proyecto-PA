@@ -10,11 +10,32 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileSystemException;
 
+/**
+ * La clase Main nos sirve como prototipo inicial para la lectura del CSV
+ *
+ * Se accede al archivo utilizando Path.
+ * Se lee eficientemente mediante BuffeReader, sin cargar el archivo a la RAM.
+ * Se identifia el encavezado separando los registros.
+ * Se contabilizan registros recorriendo secuencialmente el archivo.
+ * Se gestionan excepciones distinguiendo diferentes errores de entrada y/o salida
+ * Se cierra automáticamente los recursos mediante try-with-resources.
+ *
+ * @author Rodrigo Vega
+ * @version 1.0
+ */
+
 public class Main {
 
   public static void main(String[] args){
 
-    Path ruta = Path.of("../data/teds_test.csv");
+    Path ruta;
+
+    try {
+      ruta = Path.of("../data/teds_test.csv");
+    } catch (InvalidPathException e) {
+      System.err.println("Ruta inválida: " + e.getInput());
+      return;
+    }
 
     long contador = 0;
 
