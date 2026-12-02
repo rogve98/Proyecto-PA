@@ -10,22 +10,44 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileSystemException;
 
+import comun.CSVReader;
+import java.util.Arrays;
+
 /**
- * La clase Main nos sirve como prototipo inicial para la lectura del CSV
+ * Clase principal del método secuencial.
  *
- * Se accede al archivo utilizando Path.
- * Se lee eficientemente mediante BuffeReader, sin cargar el archivo a la RAM.
- * Se identifia el encavezado separando los registros.
- * Se contabilizan registros recorriendo secuencialmente el archivo.
- * Se gestionan excepciones distinguiendo diferentes errores de entrada y/o salida
- * Se cierra automáticamente los recursos mediante try-with-resources.
+ * Funciona como punto de partida de entrada de la aplicación y coordina
+ * la ejecución del procesamiento secuencial del archivo CSV,
+ * delegando las operaciones de lectura a la clase CSVReader
+ * del módulo comun.
+ *
+ * Sus responsabilidad actuales son:
+ * - Establecer la ruta del archivo de entrada.
+ * - Inicializar una instancia de CSVReader.
+ * - Consultar el encabezado y el número de columnas.
+ * - Recorrer secuencialmente los registros del archivo.
+ * - Gestionar las excepciones durante la ejecución
+ * - Presentar los resultados en la consola.
+ *
+ * En esta etapa, la clase permite validar el funcionamiento
+ * de CSVReader antes de incorporar las operaciones de filtrado,
+ * selección de columnas y análisis estadístico.
  *
  * @author Rodrigo Vega
- * @version 1.0
+ * @version 1.1
  */
 
 public class Main {
 
+  /**
+   * Punto de entrada de la implementación secuencial.
+   *
+   * Coordina la lectura del archivo CSV, contabiliza sus registros
+   * y gestiona las excepciones que puedan producirse.
+   *
+   * @param args argumentos de línea de comandos.
+   *             Actualmente no se utilizan.
+   */
   public static void main(String[] args){
 
     Path ruta;
@@ -39,22 +61,25 @@ public class Main {
 
     long contador = 0;
 
-    try (BufferedReader lector =
-            Files.newBufferedReader(
-                    ruta, StandardCharsets.UTF_8)){
-
-      String encabezado = lector.readLine();
+    try (CSVReader lector = new CSVReader(ruta)){
 
       System.out.println("Encabezado:");
-      System.out.println(encabezado);
+      System.out.println(
+              Arrays.toString(lector.getEncabezado())
+      );
 
-      String linea;
+      String[] registro;
 
-      while ((linea = lector.readLine()) != null) {
+      while ((registro = lector.leerRegistro()) != null) {
+
+        if (contador < 3){
+          System.out.println(Arrays.toString(registro));
+        }
         contador++;
       }
 
       System.out.println("Registros: " + contador);
+      System.out.println("No. de columnas: " + lector.getNumeroColumnas());
     }
     catch (NoSuchFileException e) {
       System.err.println("El archivo no existe: " + e.getFile());
