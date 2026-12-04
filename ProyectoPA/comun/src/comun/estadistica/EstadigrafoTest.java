@@ -3,124 +3,131 @@ package comun.estadistica;
 import comun.CSVReader;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Pruebas de la clase Estadigrafo.
- * Los valores esperados de las pruebas 1 y 7 se verificaron con NumPy
- * (mean, var con ddof=1, median y percentile).
+ * Pruebas de la clase Estadigrafo: top de sustancias, agrupación por año
+ * y combinación de resultados parciales.
  */
 public class EstadigrafoTest {
 
-    private static final double TOLERANCIA = 1e-9;
+    // Encabezado y registros de prueba: ANIO, SUSTANCIA, EDAD
+    private static final String[] ENCABEZADO = {"ANIO", "SUSTANCIA", "EDAD"};
+    private static final String[][] REGISTROS = {
+            {"2006", "2", "5"},
+            {"2006", "2", "7"},
+            {"2006", "4", "3"},
+            {"2006", "5", "-9"},
+            {"2007", "4", "6"},
+            {"2007", "4", "8"},
+            {"2007", "2", "4"},
+            {"2007", "-9", "5"},
+            {"2007", "7", "9"},
+            {"2008", "5", "2"},
+    };
 
     public static void main(String[] args) {
 
-        System.out.println("\n--- PRUEBA 1: DATOS CONOCIDOS ---");
-        pruebaDatosConocidos();
+        System.out.println("\n--- PRUEBA 1: TOP 3 DE SUSTANCIAS ---");
+        pruebaTopSustancias();
 
-        System.out.println("\n--- PRUEBA 2: FALTANTES DE TEDS ---");
-        pruebaFaltantes();
+        System.out.println("\n--- PRUEBA 2: FRECUENCIAS POR AÑO ---");
+        pruebaFrecuenciasPorAnio();
 
         System.out.println("\n--- PRUEBA 3: COMBINAR RESULTADOS PARCIALES ---");
         pruebaCombinar();
 
-        System.out.println("\n--- PRUEBA 4: COLUMNA DE TEXTO ---");
-        pruebaColumnaTexto();
+        System.out.println("\n--- PRUEBA 4: COLUMNAS INVÁLIDAS ---");
+        pruebaColumnasInvalidas();
 
-        System.out.println("\n--- PRUEBA 5: REGISTRO SIN LA COLUMNA ---");
-        pruebaRegistroCorto();
-
-        System.out.println("\n--- PRUEBA 6: DEMASIADOS VALORES DISTINTOS ---");
-        pruebaDesbordamiento();
-
-        System.out.println("\n--- PRUEBA 7: ARCHIVO TEDS EN 4 PARTES ---");
+        System.out.println("\n--- PRUEBA 5: ARCHIVO TEDS EN 4 PARTES ---");
         pruebaArchivoTeds();
     }
 
-    public static void pruebaDatosConocidos() {
-        Estadigrafo e = new Estadigrafo(0, "X");
-        for (String v : new String[]{"2", "4", "4", "4", "5", "5", "7", "9"}) {
-            e.agregarValor(v);
-        }
-        verificar("Media = 5", cerca(e.getMedia(), 5));
-        verificar("Varianza muestral = 32/7", cerca(e.getVarianza(), 32.0 / 7));
-        verificar("Mediana = 4.5", cerca(e.mediana(), 4.5));
-        verificar("Q1 = 4", cerca(e.primerCuartil(), 4));
-        verificar("Q3 = 5.5", cerca(e.tercerCuartil(), 5.5));
-        verificar("Moda = 4", e.modas().equals(List.of("4")));
-        verificar("Proporción de 4 = 3/8", cerca(e.proporcion("4"), 3.0 / 8));
+    private static Estadigrafo nuevo() {
+        return new Estadigrafo(ENCABEZADO, 1, 0, 2);
     }
 
-    public static void pruebaFaltantes() {
-        Estadigrafo e = new Estadigrafo(0, "EDAD", Estadigrafo.FALTANTES_TEDS);
-        for (String v : new String[]{"3", "-9", "5", "", "7"}) {
-            e.agregarValor(v);
-        }
-        verificar("3 válidos", e.getValidos() == 3);
-        verificar("2 faltantes", e.getFaltantes() == 2);
-        verificar("Media = 5 (sin contar -9)", cerca(e.getMedia(), 5));
+    public static void pruebaTopSustancias() {
+        Estadigrafo e = nuevo();
+        for (String[] r : REGISTROS) e.registrar(r);
+
+        // Frecuencias: 2 -> 3, 4 -> 3, 5 -> 2, 7 -> 1 (el -9 no cuenta)
+        List<Map.Entry<String, Long>> top = e.topSustancias(3);
+        System.out.println("Top 3: " + top);
+
+        verificar("10 registros procesados", e.getRegistros() == 10);
+        verificar("1 sustancia faltante", e.getSustancia().getFaltantes() == 1);
+        verificar("Primer lugar: 2 con 3 (empate con 4, gana el código menor)",
+                top.get(0).getKey().equals("2") && top.get(0).getValue() == 3);
+        verificar("Segundo lugar: 4 con 3",
+                top.get(1).getKey().equals("4") && top.get(1).getValue() == 3);
+        verificar("Tercer lugar: 5 con 2",
+                top.get(2).getKey().equals("5") && top.get(2).getValue() == 2);
+        verificar("Proporción de 2 = 3/9", cerca(e.getSustancia().proporcion("2"), 3.0 / 9));
+        verificar("Top 10 devuelve solo 4", e.topSustancias(10).size() == 4);
+    }
+
+    public static void pruebaFrecuenciasPorAnio() {
+        Estadigrafo e = nuevo();
+        for (String[] r : REGISTROS) e.registrar(r);
+
+        Map<String, Map<String, Long>> porAnio = e.frecuenciasPorAnio();
+        System.out.println("Por año: " + porAnio);
+
+        verificar("3 años", porAnio.size() == 3);
+        verificar("2006: sustancia 2 = 2", porAnio.get("2006").get("2") == 2);
+        verificar("2007: sustancia 4 = 2", porAnio.get("2007").get("4") == 2);
+        verificar("2007 sin el -9: total 4", e.totalAnio("2007") == 4);
+        verificar("Top 1 de 2007 = 4", e.topSustancias("2007", 1).get(0).getKey().equals("4"));
+        verificar("Año inexistente: top vacío", e.topSustancias("1999", 3).isEmpty());
+        verificar("Media de EDAD = 49/9", cerca(e.getColumna(2).getMedia(), 49.0 / 9));
     }
 
     public static void pruebaCombinar() {
-        String[] datos = {"1", "8", "3", "3", "10", "2", "6", "3", "7", "4", "-9", "5"};
+        Estadigrafo completo = nuevo();
+        for (String[] r : REGISTROS) completo.registrar(r);
 
-        Estadigrafo completo = new Estadigrafo(0, "X", Estadigrafo.FALTANTES_TEDS);
-        for (String v : datos) completo.agregarValor(v);
-
-        // Simula tres Workers con partes de distinto tamaño
-        Estadigrafo[] partes = new Estadigrafo[3];
-        int[] cortes = {0, 2, 7, datos.length};
+        // Tres Workers con partes de distinto tamaño
+        int[] cortes = {0, 3, 4, REGISTROS.length};
+        Estadigrafo combinado = nuevo();
         for (int p = 0; p < 3; p++) {
-            partes[p] = new Estadigrafo(0, "X", Estadigrafo.FALTANTES_TEDS);
-            for (int i = cortes[p]; i < cortes[p + 1]; i++) partes[p].agregarValor(datos[i]);
+            Estadigrafo parcial = nuevo();
+            for (int i = cortes[p]; i < cortes[p + 1]; i++) parcial.registrar(REGISTROS[i]);
+            combinado.combinar(parcial);
         }
 
-        // El Manager combina
-        Estadigrafo combinado = new Estadigrafo(0, "X", Estadigrafo.FALTANTES_TEDS);
-        for (Estadigrafo parte : partes) combinado.combinar(parte);
-
-        verificar("Mismos válidos", combinado.getValidos() == completo.getValidos());
-        verificar("Mismos faltantes", combinado.getFaltantes() == completo.getFaltantes());
-        verificar("Misma media", cerca(combinado.getMedia(), completo.getMedia()));
-        verificar("Misma varianza", cerca(combinado.getVarianza(), completo.getVarianza()));
-        verificar("Misma mediana", cerca(combinado.mediana(), completo.mediana()));
-        verificar("Misma frecuencia de 3", combinado.frecuencia("3") == completo.frecuencia("3"));
+        verificar("Mismos registros", combinado.getRegistros() == completo.getRegistros());
+        verificar("Mismo top 3", combinado.topSustancias(3).equals(completo.topSustancias(3)));
+        verificar("Mismas frecuencias por año",
+                combinado.frecuenciasPorAnio().equals(completo.frecuenciasPorAnio()));
+        verificar("Misma media de EDAD",
+                cerca(combinado.getColumna(2).getMedia(), completo.getColumna(2).getMedia()));
 
         try {
-            combinado.combinar(new Estadigrafo(1, "Y"));
-            verificar("Rechaza otra columna", false);
+            combinado.combinar(new Estadigrafo(ENCABEZADO, 2, 0));
+            verificar("Rechaza columnas distintas", false);
         } catch (IllegalArgumentException ex) {
-            verificar("Rechaza otra columna", true);
+            verificar("Rechaza columnas distintas", true);
         }
     }
 
-    public static void pruebaColumnaTexto() {
-        Estadigrafo e = new Estadigrafo(0, "NACIONALIDAD");
-        for (String v : new String[]{"mexicano", "chileno", "mexicano"}) {
-            e.agregarValor(v);
+    public static void pruebaColumnasInvalidas() {
+        try {
+            new Estadigrafo(ENCABEZADO, 1, 5);
+            verificar("Rechaza índice fuera del encabezado", false);
+        } catch (IllegalArgumentException ex) {
+            verificar("Rechaza índice fuera del encabezado", true);
         }
-        verificar("No es numérica", !e.esNumerica());
-        verificar("Frecuencia de mexicano = 2", e.frecuencia("mexicano") == 2);
-        verificar("Mediana no disponible", Double.isNaN(e.mediana()));
-    }
-
-    public static void pruebaRegistroCorto() {
-        Estadigrafo e = new Estadigrafo(2, "C");
-        e.agregarRegistro(new String[]{"1", "2", "3"});
-        e.agregarRegistro(new String[]{"1", "2"});
-        verificar("1 válido", e.getValidos() == 1);
-        verificar("1 fuera de rango", e.getFueraDeRango() == 1);
-    }
-
-    public static void pruebaDesbordamiento() {
-        Estadigrafo e = new Estadigrafo(0, "CONTINUA");
-        for (int i = 0; i <= Estadigrafo.MAX_VALORES_DISTINTOS; i++) {
-            e.agregarValor(Integer.toString(i));
+        try {
+            Estadigrafo.indice(ENCABEZADO, "NO_EXISTE");
+            verificar("Rechaza nombre de columna inexistente", false);
+        } catch (IllegalArgumentException ex) {
+            verificar("Rechaza nombre de columna inexistente", true);
         }
-        verificar("Frecuencias no disponibles", !e.frecuenciasDisponibles());
-        verificar("La media sí se calcula", cerca(e.getMedia(), Estadigrafo.MAX_VALORES_DISTINTOS / 2.0));
     }
 
     public static void pruebaArchivoTeds() {
@@ -128,28 +135,39 @@ public class EstadigrafoTest {
         int partes = 4;
 
         try (CSVReader lector = new CSVReader(ruta)) {
-            String[] encabezado = lector.getEncabezado();
-            int col = indiceDe(encabezado, "AGE");
+            String[] enc = lector.getEncabezado();
+            int sub1 = Estadigrafo.indice(enc, "SUB1");
+            int anio = Estadigrafo.indice(enc, "ADMYR");
+            int edad = Estadigrafo.indice(enc, "AGE");
 
-            Estadigrafo completo = new Estadigrafo(col, "AGE", Estadigrafo.FALTANTES_TEDS);
+            Estadigrafo completo = new Estadigrafo(enc, sub1, anio, edad);
             Estadigrafo[] parciales = new Estadigrafo[partes];
             for (int p = 0; p < partes; p++) {
-                parciales[p] = new Estadigrafo(col, "AGE", Estadigrafo.FALTANTES_TEDS);
+                parciales[p] = new Estadigrafo(enc, sub1, anio, edad);
             }
 
             String[] registro;
             long i = 0;
             while ((registro = lector.leerRegistro()) != null) {
-                completo.agregarRegistro(registro);
-                parciales[(int) (i++ % partes)].agregarRegistro(registro);
+                completo.registrar(registro);
+                parciales[(int) (i++ % partes)].registrar(registro);
             }
 
-            Estadigrafo combinado = new Estadigrafo(col, "AGE", Estadigrafo.FALTANTES_TEDS);
+            Estadigrafo combinado = new Estadigrafo(enc, sub1, anio, edad);
             for (Estadigrafo parcial : parciales) combinado.combinar(parcial);
 
-            verificar("Misma media en 4 partes", cerca(combinado.getMedia(), completo.getMedia()));
-            verificar("Misma varianza en 4 partes", cerca(combinado.getVarianza(), completo.getVarianza()));
-            verificar("Misma mediana en 4 partes", cerca(combinado.mediana(), completo.mediana()));
+            verificar("Mismo top 3 en 4 partes",
+                    combinado.topSustancias(3).equals(completo.topSustancias(3)));
+            verificar("Mismas frecuencias por año en 4 partes",
+                    combinado.frecuenciasPorAnio().equals(completo.frecuenciasPorAnio()));
+
+            Path salida = Files.createTempFile("frecuencias_por_anio", ".csv");
+            combinado.guardarFrecuenciasPorAnio(salida);
+            List<String> lineas = Files.readAllLines(salida);
+            verificar("CSV por año con encabezado ADMYR,SUB1",
+                    lineas.get(0).equals("ADMYR,SUB1,frecuencia,proporcion"));
+            Files.delete(salida);
+
             System.out.print(combinado.reporte());
 
         } catch (IOException e) {
@@ -159,15 +177,8 @@ public class EstadigrafoTest {
 
     // ------------------------------------------------------------ utilerías
 
-    private static int indiceDe(String[] encabezado, String nombre) {
-        for (int i = 0; i < encabezado.length; i++) {
-            if (encabezado[i].equals(nombre)) return i;
-        }
-        throw new IllegalArgumentException("No existe la columna " + nombre);
-    }
-
     private static boolean cerca(double a, double b) {
-        return Math.abs(a - b) <= TOLERANCIA * Math.max(1, Math.abs(b));
+        return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
     }
 
     private static void verificar(String descripcion, boolean correcto) {
