@@ -11,6 +11,7 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.FileSystemException;
 
 import comun.CSVReader;
+import comun.CSVValidator;
 import java.util.Arrays;
 
 /**
@@ -63,23 +64,29 @@ public class Main {
 
     try (CSVReader lector = new CSVReader(ruta)){
 
-      System.out.println("Encabezado:");
-      System.out.println(
-              Arrays.toString(lector.getEncabezado())
-      );
+      // Información del encabezado
+      System.out.println(Arrays.toString(lector.getEncabezado()));
+
+      // Inicializador del validador
+      CSVValidator validador = new CSVValidator(lector.getNumeroColumnas());
+
+      long validos = 0;
+      long invalidos = 0;
 
       String[] registro;
 
       while ((registro = lector.leerRegistro()) != null) {
 
-        if (contador < 3){
-          System.out.println(Arrays.toString(registro));
+        if (validador.esValido(registro)){
+          validos++;
+        } else {
+          invalidos++;
         }
-        contador++;
       }
 
-      System.out.println("Registros: " + contador);
-      System.out.println("No. de columnas: " + lector.getNumeroColumnas());
+      System.out.println("Registros válidos: " + validos);
+      System.out.println("Registros inválidos: " + invalidos);
+      System.out.println("Total: " + (validos + invalidos));
     }
     catch (NoSuchFileException e) {
       System.err.println("El archivo no existe: " + e.getFile());
