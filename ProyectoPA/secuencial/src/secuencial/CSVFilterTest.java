@@ -2,6 +2,21 @@ package secuencial;
 
 import comun.CSVFilter;
 
+/**
+ * Clase de pruebas funcionales de CSVFilter.
+ *
+ * Verifica el comportamiento de las comparaciones
+ * numéricas y textuales, los operadores relacionales
+ * y el manejo de configuraciones y registros inválidos.
+ *
+ * Las pruebas se realizan mediante registros controlados,
+ * sin acceso a archivos ni dependencias externas.
+ *
+ * Permite realizar pruebas de regresión ante modificaciones
+ * en la implementación del motor de filtrado.
+ *
+ * @version 1.0
+ */
 public class CSVFilterTest {
 
     public static void main(String[] args){
