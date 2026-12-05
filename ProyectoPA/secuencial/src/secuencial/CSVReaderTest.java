@@ -7,6 +7,23 @@ import java.nio.file.Path;
 import java.nio.file.NoSuchFileException;
 import java.util.Arrays;
 
+/**
+ * Clase de pruebas funcionales de CSVReader.
+ *
+ * Verifica el comportamiento del lector de archivos CSV
+ * mediante casos de prueba controlados, sin utilizar
+ * bibliotecas externas.
+ *
+ * Evalúa la lectura de registros, el encapsulamiento,
+ * la conservación de espacios vacíos, la propagación
+ * de excepeciones y cierre de recursos.
+ *
+ * Permite realizar pruebas de regresión ante modificaciones
+ * en la implementación de CSVReader.
+ *
+ * @version 1.0
+ */
+
 public class CSVReaderTest {
 
     public static void main(String[] args){
@@ -36,6 +53,9 @@ public class CSVReaderTest {
         pruebaCierre();
     }
 
+    /**
+     * Verifica la obtención del encabezado y el número de columnas.
+     */
     public static void pruebaEncabezado(){
 
         Path ruta = Path.of("../data/test_valido.csv");
