@@ -135,7 +135,7 @@ public class CSVReaderTest {
 
     public static void pruebaCamposVacios() {
 
-        Path ruta = Path.of("../data/test_valido.csv");
+        Path ruta = Path.of("../data/test_campos_vacios.csv");
 
         try (CSVReader lector = new CSVReader(ruta)){
 
@@ -180,7 +180,7 @@ public class CSVReaderTest {
             System.out.println("Prueba fallida: Se esperaba una IOException");
         } catch (IOException e){
 
-            boolean correcto = "El archivo esta vacío".equals(e.getMessage());
+            boolean correcto = "El archivo esta vacío.".equals(e.getMessage());
 
             System.out.println("Excepcion: " + e.getMessage());
             System.out.println("Prueba correcta: " + correcto);
