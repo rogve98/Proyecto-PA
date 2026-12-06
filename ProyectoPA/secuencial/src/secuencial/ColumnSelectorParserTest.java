@@ -4,6 +4,20 @@ import comun.ColumnSelector;
 import comun.ColumnSelectorParser;
 import java.util.Arrays;
 
+/**
+ * Clase de pruebas funcionales para ColumnSelectorParser.
+ *
+ * Verifica la interpretación de expresiones de selección,
+ * incluyendo columnas específicas, el comodín "*",
+ * espacios y diferentes órdenes de selección.
+ *
+ * Comprueba también el rechazo de expresiones inválidas,
+ * columnas duplicadas e índices fuera de rango.
+ *
+ * Las pruebas se ejecutan sin bibliotecas externas.
+ *
+ * @version 1.0
+ */
 public class ColumnSelectorParserTest {
 
     private static final String[] REGISTRO = {

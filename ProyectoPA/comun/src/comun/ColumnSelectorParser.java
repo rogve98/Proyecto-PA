@@ -3,11 +3,44 @@ package comun;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Clase de utilidad encargada de interpretar las expresiones
+ * de selección de columnas introducidas por el usuario.
+ *
+ * Admite listas de columnas separadas por comas y el
+ * comodín "*" para seleccionar todas las columnas.
+ *
+ * Valida que los índices estén dentro del rango permitido
+ * y que no existan columnas duplicadas.
+ *
+ * Convierte la numeración del usuario, que comienza en uno,
+ * al sistema de índices de Java, que comienza en cero.
+ *
+ * Como resultado construye una instancia de ColumnSelector
+ * con la configuración correspondiente.
+ *
+ * @version 1.0
+ */
 public final class ColumnSelectorParser {
 
-    private ColumnSelectorParser(){
-    }
+    // Impide la creación de instancias de esta clase de utilidad.
+    private ColumnSelectorParser(){}
 
+    /**
+     * Interpreta una expresión de selección de columnas
+     * y construye el selector correspondiente.
+     *
+     * Conserva el orden solicitado por el usuario y admite
+     * espacios alrededor de los índices.
+     *
+     * @param expresion selección de columnas separadas por comas
+     *                  o "*" para seleccionar todas.
+     * @param numColumnas cantidad total de columnas del CSV.
+     * @return instancia de ColumnSelector configurada.
+     * @throws IllegalArgumentException si la expresión es nula,
+     * está vacía, contiene índices inválidos, duplicados
+     * o columnas fuera del rango permitido.
+     */
     public static ColumnSelector parsear(
             String expresion, int numColumnas){
 

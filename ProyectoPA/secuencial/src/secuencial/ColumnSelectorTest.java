@@ -3,6 +3,20 @@ package secuencial;
 import comun.ColumnSelector;
 import java.util.Arrays;
 
+/**
+ * Clase de pruebas funcionales para ColumnSelector.
+ *
+ * Verifica la selección de columnas, la conservación del
+ * orden, el tratamiento de campos vacíos y la protección
+ * del estado interno mediante copias defensivas.
+ *
+ * También comprueba el manejo de argumentos inválidos
+ * y de índices incompatibles con los registros.
+ *
+ * Las pruebas se ejecutan sin bibliotecas externas.
+ *
+ * @version 1.0
+ */
 public class ColumnSelectorTest {
 
     public static void main(String[] args){
