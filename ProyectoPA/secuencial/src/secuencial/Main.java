@@ -1,103 +1,129 @@
 package secuencial;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.nio.file.Files;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.InvalidPathException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileSystemException;
+import java.util.Scanner;
 
-import comun.CSVReader;
-import comun.CSVValidator;
-import java.util.Arrays;
+import comun.Consola;
+import comun.Consulta;
 
 /**
- * Clase principal del método secuencial.
+ * Clase principal de la implementación secuencial.
  *
- * Funciona como punto de partida de entrada de la aplicación y coordina
- * la ejecución del procesamiento secuencial del archivo CSV,
- * delegando las operaciones de lectura a la clase CSVReader
- * del módulo comun.
+ * Funciona como punto de entrada de la aplicación y coordina
+ * la configuración necesaria para el procesamiento secuencial
+ * de archivos CSV.
  *
- * Sus responsabilidad actuales son:
- * - Establecer la ruta del archivo de entrada.
- * - Inicializar una instancia de CSVReader.
- * - Consultar el encabezado y el número de columnas.
- * - Recorrer secuencialmente los registros del archivo.
- * - Gestionar las excepciones durante la ejecución
- * - Presentar los resultados en la consola.
+ * Delega la interacción con el usuario a la clase Consola
+ * y la configuración de los parámetros de procesamiento
+ * a la clase Consulta, ambas pertenecientes al módulo comun.
  *
- * En esta etapa, la clase permite validar el funcionamiento
- * de CSVReader antes de incorporar las operaciones de filtrado,
- * selección de columnas y análisis estadístico.
+ * Sus responsabilidades actuales son:
+ * - Solicitar el archivo CSV de entrada.
+ * - Obtener las columnas de interés y el criterio de filtrado.
+ * - Determinar la carpeta de salida.
+ * - Presentar los parámetros de procesamiento.
+ * - Gestionar las excepciones que impiden continuar la ejecución.
+ *
+ * En esta etapa se valida la configuración de la aplicación
+ * antes de incorporar el procesamiento de registros y la
+ * medición del rendimiento.
  *
  * @author Rodrigo Vega
- * @version 1.1
+ * @version 1.2
  */
-
 public class Main {
 
   /**
    * Punto de entrada de la implementación secuencial.
    *
-   * Coordina la lectura del archivo CSV, contabiliza sus registros
-   * y gestiona las excepciones que puedan producirse.
+   * Inicializa la interacción con el usuario, obtiene los
+   * parámetros necesarios para configurar el procesamiento
+   * y gestiona las excepciones producidas durante esta etapa.
+   *
+   * Utiliza try-with-resources para garantizar el cierre
+   * del Scanner al finalizar la ejecución.
    *
    * @param args argumentos de línea de comandos.
    *             Actualmente no se utilizan.
    */
-  public static void main(String[] args){
+  public static void main(String[] args) {
 
-    Path ruta;
+    System.out.println(
+            "=== PROCESADOR CSV SECUENCIAL ===");
 
-    try {
-      ruta = Path.of("../data/teds_test.csv");
+    try (Scanner scanner = new Scanner(System.in)) {
+
+      Consola consola = new Consola(scanner);
+
+      Path archivo = consola.pedirArchivo();
+
+      Consulta consulta = consola.pedirConsulta(archivo);
+
+      Path carpeta = consola.pedirCarpetaSalida(archivo);
+
+      System.out.println("\n=== CONFIGURACIÓN ===");
+
+      System.out.println("Archivo: "
+              + consulta.getArchivo());
+
+      System.out.println("Columnas: "
+              + consulta.getTextoColumnas());
+
+      System.out.println("Criterio: "
+              + consulta.getTextoCriterio());
+
+      System.out.println("Carpeta de salida: "
+              + carpeta.toAbsolutePath());
+
     } catch (InvalidPathException e) {
-      System.err.println("Ruta inválida: " + e.getInput());
-      return;
-    }
 
-    long contador = 0;
+      System.err.println(
+              "Ruta inválida: " + e.getInput());
 
-    try (CSVReader lector = new CSVReader(ruta)){
+    } catch (NoSuchFileException e) {
 
-      // Información del encabezado
-      System.out.println(Arrays.toString(lector.getEncabezado()));
+      System.err.println(
+              "El archivo no existe: " + e.getFile());
 
-      // Inicializador del validador
-      CSVValidator validador = new CSVValidator(lector.getNumeroColumnas());
-
-      long validos = 0;
-      long invalidos = 0;
-
-      String[] registro;
-
-      while ((registro = lector.leerRegistro()) != null) {
-
-        if (validador.esValido(registro)){
-          validos++;
-        } else {
-          invalidos++;
-        }
-      }
-
-      System.out.println("Registros válidos: " + validos);
-      System.out.println("Registros inválidos: " + invalidos);
-      System.out.println("Total: " + (validos + invalidos));
-    }
-    catch (NoSuchFileException e) {
-      System.err.println("El archivo no existe: " + e.getFile());
     } catch (AccessDeniedException e) {
-      System.err.println("Acceso denegado: " + e.getMessage());
+
+      System.err.println(
+              "Acceso denegado: " + e.getMessage());
+
     } catch (FileSystemException e) {
-      System.err.println("Error del sistema de archivos: " + e.getMessage());
-    } catch (IOException e){
-      System.err.println("Error de entrada/salida: " + e.getMessage());
-    } catch (SecurityException e){
-      System.err.println("Error de seguridad: " + e.getMessage());
+
+      System.err.println(
+              "Error del sistema de archivos: "
+                      + e.getMessage());
+
+    } catch (IOException e) {
+
+      System.err.println(
+              "Error de entrada/salida: "
+                      + e.getMessage());
+
+    } catch (IllegalArgumentException e) {
+
+      System.err.println(
+              "Error de configuración: "
+                      + e.getMessage());
+
+    } catch (IllegalStateException e) {
+
+      System.err.println(
+              "Error de ejecución: "
+                      + e.getMessage());
+
+    } catch (SecurityException e) {
+
+      System.err.println(
+              "Error de seguridad: "
+                      + e.getMessage());
     }
   }
 }
