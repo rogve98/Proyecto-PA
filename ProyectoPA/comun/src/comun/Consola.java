@@ -81,24 +81,61 @@ public class Consola {
         }
     }
 
-    /** Pide la carpeta donde se guardan los resultados. */
+    /**
+     * Solicita y valida el directorio donde se almacenarán
+     * los resultados del procesamiento.
+     *
+     * Si el usuario no proporciona una ruta, utiliza como
+     * directorio predeterminado la carpeta del archivo
+     * de entrada.
+     *
+     * Crea el directorio si no existe y comprueba que sea
+     * un directorio válido con permisos de escritura.
+     *
+     * Si la ruta es inválida o no se puede utilizar,
+     * vuelve a solicitarla al usuario.
+     *
+     * @param archivo ruta del archivo CSV de entrada.
+     * @return ruta del directorio de salida validado.
+     * @throws IllegalStateException si se interrumpe la
+     *         entrada de datos del usuario.
+     * @throws SecurityException si existen restricciones
+     *         de seguridad sobre el sistema de archivos.
+     */
     public Path pedirCarpetaSalida(Path archivo) {
-        Path porOmision = archivo.toAbsolutePath().getParent();
+
+        Path porOmision =
+                archivo.toAbsolutePath().getParent();
+
         while (true) {
+
             String texto = quitarComillas(leerLinea(
-                    "Carpeta para los resultados [Enter = " + porOmision + "]: "));
-            if (texto.isEmpty()) {
-                return porOmision;
-            }
+                    "Carpeta para los resultados [Enter = "
+                            + porOmision + "]: "));
+
             try {
-                Path carpeta = Path.of(texto);
+
+                Path carpeta = texto.isEmpty()
+                        ? porOmision
+                        : Path.of(texto);
+
                 Files.createDirectories(carpeta);
-                if (Files.isWritable(carpeta)) {
+
+                if (Files.isDirectory(carpeta)
+                        && Files.isWritable(carpeta)) {
+
                     return carpeta;
                 }
-                System.out.println("  No se puede escribir en " + carpeta.toAbsolutePath());
+
+                System.out.println(
+                        "No se puede escribir en "
+                                + carpeta.toAbsolutePath());
+
             } catch (InvalidPathException | IOException e) {
-                System.out.println("  Carpeta inválida: " + e.getMessage());
+
+                System.out.println(
+                        "Carpeta inválida: "
+                                + e.getMessage());
             }
         }
     }

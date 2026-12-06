@@ -45,6 +45,20 @@ import comun.estadistica.Estadigrafo;
  * El procesamiento se realiza en un solo hilo, sin cargar
  * la totalidad del archivo en memoria.
  *
+ * La aplicación admite dos modalidades de ejecución:
+ * <ul>
+ *   <li>Interactiva: solicita los parámetros mediante Consola.</li>
+ *   <li>Automatizada: recibe los parámetros mediante argumentos
+ *       de línea de comandos.</li>
+ * </ul>
+ *
+ * Ambas modalidades utilizan el mismo motor de procesamiento
+ * y el mismo procedimiento de medición de rendimiento.
+ *
+ * La aplicación termina con código de salida 0 cuando la
+ * ejecución es satisfactoria y con código 1 cuando se produce
+ * una excepción gestionada.
+ *
  * @author Rodrigo Vega
  * @version 2.0
  */
@@ -53,46 +67,41 @@ public class Main {
   /**
    * Punto de entrada de la implementación secuencial.
    *
-   * Obtiene los parámetros de procesamiento mediante Consola
-   * y Consulta, inicia la ejecución secuencial y gestiona
-   * las excepciones que impiden continuar la aplicación.
+   * Determina la modalidad de ejecución según la cantidad
+   * de argumentos recibidos y delega el procesamiento al
+   * método correspondiente.
    *
-   * Utiliza try-with-resources para garantizar el cierre
-   * del Scanner al finalizar la ejecución.
+   * Gestiona las excepciones que impiden continuar la
+   * ejecución y establece el código de salida del programa.
    *
    * @param args argumentos de línea de comandos.
-   *             Actualmente no se utilizan.
+   *             Sin argumentos se utiliza el modo interactivo.
+   *             Con cinco argumentos se utiliza el modo
+   *             automatizado, en el siguiente orden:
+   *             entrada, salida, log, columnas y criterio.
    */
   public static void main(String[] args) {
 
     System.out.println(
             "=== PROCESADOR CSV SECUENCIAL ===");
 
-    try (Scanner scanner = new Scanner(System.in)) {
+    try {
 
-      Consola consola = new Consola(scanner);
+      if (args.length == 0) {
 
-      Path archivo = consola.pedirArchivo();
+        ejecutarInteractivo();
 
-      Consulta consulta = consola.pedirConsulta(archivo);
+      } else if (args.length == 5) {
 
-      Path carpeta = consola.pedirCarpetaSalida(archivo);
+        ejecutarArgumentos(args);
 
-      System.out.println("\n=== CONFIGURACIÓN ===");
+      } else {
 
-      System.out.println("Archivo: "
-              + consulta.getArchivo());
+        throw new IllegalArgumentException(
+                "Uso: entrada salida log columnas criterio");
+      }
 
-      System.out.println("Columnas: "
-              + consulta.getTextoColumnas());
-
-      System.out.println("Criterio: "
-              + consulta.getTextoCriterio());
-
-      System.out.println("Carpeta de salida: "
-              + carpeta.toAbsolutePath());
-
-      ejecutar(consulta, carpeta);
+      return;
 
     } catch (InvalidPathException e) {
 
@@ -139,6 +148,8 @@ public class Main {
               "Error de seguridad: "
                       + e.getMessage());
     }
+
+    System.exit(1);
   }
 
   /**
@@ -166,7 +177,8 @@ public class Main {
    * al conjunto de datos TEDS.
    *
    * @param consulta configuración del procesamiento.
-   * @param carpeta directorio donde se guardarán los resultados.
+   * @param salida ruta del archivo CSV de salida.
+   * @param log ruta del archivo de registro de errores.
    * @throws IOException si ocurre un error de entrada/salida.
    * @throws IllegalArgumentException si la configuración
    *         o las rutas de los archivos son incompatibles.
@@ -175,7 +187,8 @@ public class Main {
    */
   private static void ejecutar(
           Consulta consulta,
-          Path carpeta) throws IOException {
+          Path salida,
+          Path log) throws IOException {
 
     System.out.println("\nProcesando archivo...");
 
@@ -184,12 +197,6 @@ public class Main {
 
     // 2. Determinar las rutas de los archivos.
     Path entrada = consulta.getArchivo();
-
-    Path salida = carpeta.resolve(
-            "salida_secuencial.csv");
-
-    Path log = carpeta.resolve(
-            "errores_secuencial.log");
 
     Path frecuencias = salida.resolveSibling(
             salida.getFileName().toString()
@@ -369,5 +376,97 @@ public class Main {
     System.out.printf(
             "Registros por segundo: %.2f%n",
             rendimiento);
+  }
+
+  /**
+   * Ejecuta la aplicación en modalidad interactiva.
+   *
+   * Solicita al usuario el archivo de entrada, las columnas
+   * de interés, el criterio de filtrado y el directorio
+   * donde se almacenarán los resultados.
+   *
+   * Construye la consulta y las rutas de salida antes de
+   * delegar el procesamiento al método ejecutar.
+   *
+   * Administra el Scanner mediante try-with-resources.
+   *
+   * @throws IOException si ocurre un error de entrada/salida.
+   * @throws IllegalArgumentException si la configuración
+   *         proporcionada es inválida.
+   * @throws IllegalStateException si se interrumpe la entrada
+   *         de datos del usuario.
+   */
+  private static void ejecutarInteractivo()
+          throws IOException {
+
+    try (Scanner scanner = new Scanner(System.in)) {
+
+      Consola consola = new Consola(scanner);
+
+      Path archivo = consola.pedirArchivo();
+
+      Consulta consulta =
+              consola.pedirConsulta(archivo);
+
+      Path carpeta =
+              consola.pedirCarpetaSalida(archivo);
+
+      Path salida = carpeta.resolve(
+              "salida_secuencial.csv");
+
+      Path log = carpeta.resolve(
+              "errores_secuencial.log");
+
+      System.out.println("\n=== CONFIGURACIÓN ===");
+
+      System.out.println("Archivo: "
+              + consulta.getArchivo());
+
+      System.out.println("Columnas: "
+              + consulta.getTextoColumnas());
+
+      System.out.println("Criterio: "
+              + consulta.getTextoCriterio());
+
+      System.out.println("Carpeta de salida: "
+              + carpeta.toAbsolutePath());
+
+      ejecutar(consulta, salida, log);
+    }
+  }
+
+  /**
+   * Ejecuta la aplicación en modalidad automatizada.
+   *
+   * Interpreta los argumentos de línea de comandos,
+   * construye las rutas de los archivos y configura
+   * la consulta de procesamiento.
+   *
+   * Esta modalidad permite realizar experimentos repetidos
+   * sin requerir la intervención del usuario.
+   *
+   * @param args arreglo de cinco argumentos:
+   *             entrada, salida, log, columnas y criterio.
+   * @throws IOException si ocurre un error de entrada/salida.
+   * @throws IllegalArgumentException si las rutas, columnas
+   *         o el criterio de filtrado son inválidos.
+   */
+  private static void ejecutarArgumentos(
+          String[] args) throws IOException {
+
+    Path entrada = Path.of(args[0]);
+    Path salida = Path.of(args[1]);
+    Path log = Path.of(args[2]);
+
+    String columnas = args[3];
+    String criterio = args[4];
+
+    Consulta consulta = Consulta.crear(
+            entrada,
+            columnas,
+            criterio
+    );
+
+    ejecutar(consulta, salida, log);
   }
 }
