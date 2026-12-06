@@ -51,6 +51,9 @@ public class CSVReaderTest {
 
         System.out.println("\n--- PRUEBA 8: CIERRE ---");
         pruebaCierre();
+
+        System.out.println("\n--- PRUEBA 9: NUMERO LINEA ---");
+        pruebaNumeroLinea();
     }
 
     /**
@@ -229,6 +232,43 @@ public class CSVReaderTest {
             System.out.println("Prueba correcta: " +
                     "no se puede leer después del cierre.");
             System.out.println("Excepción: " + e.getMessage());
+        }
+    }
+
+    private static void pruebaNumeroLinea() {
+
+        Path ruta = Path.of("../data/test_valido.csv");
+
+        try (CSVReader lector = new CSVReader(ruta)) {
+
+            boolean encabezado =
+                    lector.getNumeroLinea() == 1;
+
+            lector.leerRegistro();
+
+            boolean primerRegistro =
+                    lector.getNumeroLinea() == 2;
+
+            boolean contenidoOriginal =
+                    "1,2006,2".equals(lector.getUltimaLinea());
+
+            lector.leerRegistro();
+
+            boolean segundoRegistro =
+                    lector.getNumeroLinea() == 3;
+
+            boolean resultado = encabezado
+                    && primerRegistro
+                    && contenidoOriginal
+                    && segundoRegistro;
+
+            System.out.println(
+                    "Numeración de líneas: "
+                            + (resultado ? "OK" : "FALLO")
+            );
+        } catch (IOException e) {
+            System.out.println("Numeración de líneas: FALLO");
+            System.out.println(e.getMessage());
         }
     }
 

@@ -39,6 +39,12 @@ public class CSVReader implements AutoCloseable {
     // Arreglo con los nombres de las columnas del archivo
     private final String[] encabezado;
 
+    // Número de la última línea leída, incluyendo el encabezado.
+    private long numeroLinea = 1;
+
+    // Contenido original del último registro leído.
+    private String ultimaLinea;
+
     /**
      * Abre un archivo CSV y obtiene su encabezado.
      *
@@ -116,7 +122,29 @@ public class CSVReader implements AutoCloseable {
             return null;
         }
 
+        numeroLinea++;
+        ultimaLinea = linea;
         return linea.split(",",-1);
+    }
+
+    /**
+     * Obtiene el número de la última línea leída,
+     * incluyendo el encabezado en la numeración.
+     *
+     * @return número de línea dentro del archivo.
+     */
+    public long getNumeroLinea() {
+        return numeroLinea;
+    }
+
+    /**
+     * Obtiene el contenido original del último registro leído.
+     *
+     * @return última línea leída, o null si todavía
+     * no se ha leído ningún registro.
+     */
+    public String getUltimaLinea() {
+        return ultimaLinea;
     }
 
     /**
