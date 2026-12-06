@@ -101,6 +101,10 @@ public final class CSVProcessor {
      * lector, pero no cierra el escritor ni el logger,
      * ya que estos recursos pueden ser compartidos.
      *
+     * Los registros sintácticamente incorrectos se contabilizan
+     * como inválidos y se almacenan en el registro de errores,
+     * permitiendo continuar con los registros posteriores.
+     *
      * @param ruta ruta del archivo CSV que se procesará.
      * @param primeraLineaOriginal número de línea del primer
      *        registro respecto al archivo original.
@@ -129,9 +133,34 @@ public final class CSVProcessor {
 
         try (CSVReader lector = new CSVReader(ruta)) {
 
-            String[] registro;
+            while (true) {
 
-            while ((registro = lector.leerRegistro()) != null) {
+                String[] registro;
+
+                try {
+
+                    registro = lector.leerRegistro();
+
+                } catch (IllegalArgumentException e) {
+
+                    procesados++;
+                    invalidos++;
+
+                    long numeroLinea = primeraLineaOriginal
+                            + lector.getNumeroLinea() - 2;
+
+                    logger.registrar(
+                            numeroLinea,
+                            lector.getUltimaLinea(),
+                            "Error sintáctico CSV: " + e.getMessage()
+                    );
+
+                    continue;
+                }
+
+                if (registro == null) {
+                    break;
+                }
 
                 procesados++;
 

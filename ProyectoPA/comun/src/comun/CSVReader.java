@@ -28,7 +28,7 @@ import java.nio.charset.StandardCharsets;
  * sin campos entrecomillados que contengan comas o saltos de línea.
  *
  * @author Rodrigo Vega
- * @version 1.0
+ * @version 1.1
  */
 
 public class CSVReader implements AutoCloseable {
@@ -67,7 +67,7 @@ public class CSVReader implements AutoCloseable {
                 throw new IOException("El archivo esta vacío.");
             }
 
-            encabezado = primeraLinea.split(",",-1);
+            encabezado = CSVParser.parsear(primeraLinea);
 
         } catch (IOException | RuntimeException e){
 
@@ -110,6 +110,12 @@ public class CSVReader implements AutoCloseable {
      *
      * Cada invocación avanza una línea en el archivo.
      *
+     * Delega la interpretación sintáctica del registro
+     * a CSVParser.
+     *
+     * @throws IllegalArgumentException si el registro
+     *         presenta una estructura CSV incorrecta.
+     *
      * @return arreglo con los campos del registro, o null
      * si se alcanza el final del archivo.
      * @throws IOException si ocurre un error durante la lectura.
@@ -124,7 +130,7 @@ public class CSVReader implements AutoCloseable {
 
         numeroLinea++;
         ultimaLinea = linea;
-        return linea.split(",",-1);
+        return CSVParser.parsear(linea);
     }
 
     /**
