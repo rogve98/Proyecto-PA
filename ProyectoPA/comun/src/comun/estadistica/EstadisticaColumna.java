@@ -5,6 +5,7 @@ import comun.CSVWriter;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -137,7 +138,8 @@ public class EstadisticaColumna {
             frecuencias.clear();
             return;
         }
-        frecuencias.merge(valor, 1L, Long::sum);
+        Long actual = frecuencias.get(valor);
+        frecuencias.put(valor, actual == null ? 1L : actual + 1);
     }
 
     /**
@@ -177,7 +179,10 @@ public class EstadisticaColumna {
             frecuenciasDesbordadas = true;
             frecuencias.clear();
         } else {
-            otro.frecuencias.forEach((valor, f) -> frecuencias.merge(valor, f, Long::sum));
+            for (Map.Entry<String, Long> e : otro.frecuencias.entrySet()) {
+                Long actual = frecuencias.get(e.getKey());
+                frecuencias.put(e.getKey(), actual == null ? e.getValue() : actual + e.getValue());
+            }
             if (frecuencias.size() > MAX_VALORES_DISTINTOS) {
                 frecuenciasDesbordadas = true;
                 frecuencias.clear();
@@ -247,16 +252,19 @@ public class EstadisticaColumna {
     public List<Map.Entry<String, Long>> tablaFrecuencias() {
         List<Map.Entry<String, Long>> tabla = new ArrayList<>(frecuencias.entrySet());
         if (esNumerica()) {
-            tabla.sort(Comparator.comparingDouble(e -> Double.parseDouble(e.getKey())));
+            Collections.sort(tabla, new ComparadorNumerico());
         } else {
-            tabla.sort(Map.Entry.comparingByKey());
+            Collections.sort(tabla, new ComparadorTexto());
         }
         return tabla;
     }
 
     /** Valores con la frecuencia máxima. Vacía si no hay frecuencias. */
     public List<String> modas() {
-        long max = frecuencias.values().stream().mapToLong(Long::longValue).max().orElse(0);
+        long max = 0;
+        for (long f : frecuencias.values()) {
+            max = Math.max(max, f);
+        }
         List<String> modas = new ArrayList<>();
         for (Map.Entry<String, Long> e : tablaFrecuencias()) {
             if (e.getValue() == max) {
@@ -372,6 +380,24 @@ public class EstadisticaColumna {
                         Double.toString((double) e.getValue() / validos)
                 });
             }
+        }
+    }
+
+    // ------------------------------------------------------------ auxiliares
+
+    /** Ordena la tabla por el valor numérico de la clave. */
+    private static class ComparadorNumerico implements Comparator<Map.Entry<String, Long>> {
+        @Override
+        public int compare(Map.Entry<String, Long> a, Map.Entry<String, Long> b) {
+            return Double.compare(Double.parseDouble(a.getKey()), Double.parseDouble(b.getKey()));
+        }
+    }
+
+    /** Ordena la tabla alfabéticamente por la clave. */
+    private static class ComparadorTexto implements Comparator<Map.Entry<String, Long>> {
+        @Override
+        public int compare(Map.Entry<String, Long> a, Map.Entry<String, Long> b) {
+            return a.getKey().compareTo(b.getKey());
         }
     }
 }
