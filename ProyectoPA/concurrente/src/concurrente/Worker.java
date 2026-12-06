@@ -49,7 +49,7 @@ public class Worker implements Runnable {
 		
 	}
 
-	public synchronized Estadigrafo estadigrafo () {
+	public synchronized Estadigrafo getEstadigrafo () {
 
 		return estadigrafo;
 	}
