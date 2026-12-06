@@ -46,6 +46,10 @@ public class IntegracionConcurrenteTest {
 
         DivisorCSV divisor = new DivisorCSV();
 
+	int numeroHilos = divisor.obtenerNumeroProcesadores();
+
+	System.out.println("Procesadores disponibles: " + numeroHilos);
+
         Estadigrafo secuencial = procesar(ruta);
 
         Path carpeta = divisor.crearCarpetaTemporal();
@@ -53,13 +57,13 @@ public class IntegracionConcurrenteTest {
         try {
 
             List<FragmentoCSV> partes =
-                    divisor.dividir(ruta, 4, carpeta);
+                    divisor.dividir(ruta, numeroHilos, carpeta);
 
             List<TareaIntegracion> tareas =
                     new ArrayList<TareaIntegracion>();
 
             ExecutorService pool =
-                    Executors.newFixedThreadPool(4);
+                    Executors.newFixedThreadPool(numeroHilos);
 
             try {
 
