@@ -31,3 +31,12 @@ Resume una sola columna: conteos de válidos y faltantes, frecuencias absolutas 
 - Los códigos `-9` y el campo vacío se cuentan como faltantes (`EstadisticaColumna.FALTANTES_TEDS`). Para otro CSV se pueden pasar otros códigos al constructor.
 - En TEDS la mayoría de las columnas son códigos de categoría (por ejemplo, `SUB1` = 2 es alcohol), así que para el análisis conviene usar frecuencias y proporciones; la media de un código no tiene interpretación directa.
 - Las pruebas están en `EstadigrafoTest` y `EstadisticaColumnaTest`; se ejecutan desde la carpeta `ProyectoPA`, igual que las demás.
+
+## Dataset y verificación
+
+- **Diccionario de datos:** [`docs/diccionario_datos.md`](docs/diccionario_datos.md) tiene las 62 columnas numeradas como `colN` (las que se usan en el criterio de búsqueda), sus códigos y las frecuencias que reporta el codebook de SAMHSA para el archivo completo (32,947,133 registros). Esas frecuencias sirven para comprobar resultados; por ejemplo, `col25 = 2` (`SUB1` = alcohol) debe aceptar 11,526,593 registros.
+- **Equivalencia entre versiones:** `scripts/verificar_equivalencia.py` compara la salida, el log y las estadísticas de la versión secuencial y de la concurrente, sin importar el orden de los registros:
+
+```
+python scripts/verificar_equivalencia.py salida_secuencial.csv salida_concurrente.csv --logs errores_secuencial.log errores_concurrente.log --esperados 11526593
+```
