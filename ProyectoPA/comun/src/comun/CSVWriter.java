@@ -45,12 +45,46 @@ public class CSVWriter implements AutoCloseable {
      * @param registro Valores de las columnas.
      * @throws IOException Si ocurre un error de escritura.
      */
-    public synchronized void escribirRegistro(String[] registro) throws IOException {
-        String linea = String.join(",", registro);
-        escritor.write(linea);
-        escritor.newLine();
-    }
+	
 
+
+   public synchronized void escribirRegistro(String[] registro)
+           throws IOException {
+
+       StringBuilder linea = new StringBuilder();
+
+       for (int i = 0; i < registro.length; i++) {
+
+           if (i > 0) {
+
+               linea.append(',');
+           }
+
+           linea.append(escaparCampo(String.valueOf(registro[i])));
+       }
+
+       escritor.write(linea.toString());
+       escritor.newLine();
+   }
+
+   /**
+    * Escapa los caracteres especiales de un campo CSV.
+    */
+   private String escaparCampo(String campo) {
+
+       if (campo.indexOf(',') >= 0
+               || campo.indexOf('"') >= 0
+               || campo.indexOf('\r') >= 0
+               || campo.indexOf('\n') >= 0) {
+
+           return "\"" + campo.replace("\"", "\"\"") + "\"";
+       }
+
+       return campo;
+   }
+
+
+    
     /**
      * Cierra el escritor y libera los recursos utilizados.
      *
