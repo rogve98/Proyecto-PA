@@ -152,10 +152,14 @@ public class Main {
    * Delega el procesamiento de registros a CSVProcessor
    * y mide el tiempo de ejecución mediante MedidorRendimiento.
    *
-   * La medición incluye la apertura de los escritores,
+   * La medición comprende el tiempo integral de procesamiento,
+   * incluyendo la determinación y validación de rutas,
+   * la inicialización de componentes, la apertura de recursos,
    * el procesamiento de registros y el cierre de los recursos.
-   * Excluye la interacción con el usuario, la presentación
-   * de resultados y la exportación de estadísticas.
+   *
+   * Excluye la interacción con el usuario, la interpretación
+   * de la consulta, la presentación de resultados y la
+   * exportación de estadísticas.
    *
    * Si el archivo contiene las columnas SUB1 y ADMYR,
    * presenta y almacena las estadísticas correspondientes
@@ -173,7 +177,12 @@ public class Main {
           Consulta consulta,
           Path carpeta) throws IOException {
 
-    // 1. Determinar las rutas de los archivos.
+    System.out.println("\nProcesando archivo...");
+
+    // 1. Iniciar la medición.
+    long inicio = MedidorRendimiento.iniciar();
+
+    // 2. Determinar las rutas de los archivos.
     Path entrada = consulta.getArchivo();
 
     Path salida = carpeta.resolve(
@@ -186,22 +195,17 @@ public class Main {
             salida.getFileName().toString()
                     + ".frecuencias.csv");
 
-    // 2. Configurar los componentes.
+    // 3. Validar las rutas.
+    validarRutas(entrada, salida, log, frecuencias);
+
+    // 4. Configurar los componentes.
     CSVValidator validador = new CSVValidator(
             consulta.getNumeroColumnas());
 
     Estadigrafo estadigrafo =
             consulta.crearEstadigrafo();
 
-    // 3. Validar las rutas antes de abrir los escritores.
-    validarRutas(entrada, salida, log, frecuencias);
-
-    System.out.println("\nProcesando archivo...");
-
     ResultadoProcesamiento resultado;
-
-    // 4. Iniciar la medición.
-    long inicio = MedidorRendimiento.iniciar();
 
     // 5. Abrir los recursos de escritura.
     try (CSVWriter escritor = new CSVWriter(salida);
