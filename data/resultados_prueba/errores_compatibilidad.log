@@ -1,0 +1,8 @@
+Linea: 5
+Registro: 4,"Ciudad sin cerrar,25
+Motivo: Error sintáctico CSV: Campo entrecomillado sin cerrar.
+----------------------------------------
+Linea: 6
+Registro: 5,Puebla,abc
+Motivo: Campo numérico inválido.
+----------------------------------------

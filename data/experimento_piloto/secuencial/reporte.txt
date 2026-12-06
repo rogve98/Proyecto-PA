@@ -1,0 +1,2 @@
+=== PROCESADOR CSV SECUENCIAL ===
+Error de configuración: Columna inválida: INDICES
