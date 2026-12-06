@@ -27,13 +27,20 @@ public class Manager {
                     "Numero de hilos invalido.");
         }
 
-        if (mismaRuta(entrada, salida)
-                || mismaRuta(entrada, log)
-                || mismaRuta(salida, log)) {
+	Path frecuencias = salida.resolveSibling(
+        salida.getFileName().toString() + ".frecuencias.csv");
 
-            throw new IOException(
-                    "Las rutas deben ser diferentes.");
-        }
+	if (mismaRuta(entrada, salida)
+        	|| mismaRuta(entrada, log)
+        	|| mismaRuta(salida, log)
+        	|| mismaRuta(entrada, frecuencias)
+        	|| mismaRuta(salida, frecuencias)
+        	|| mismaRuta(log, frecuencias)) {
+
+	    throw new IOException(
+        	    "Las rutas deben ser diferentes.");
+	}
+
 
         // 1. Obtener el encabezado original.
 

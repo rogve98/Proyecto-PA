@@ -14,6 +14,8 @@ public class Main {
 
 			System.err.println("Uso: java -cp out concurrente.Main " + "entrada salida log columnas criterio [hilos]");
 
+			System.exit(1);
+
 			return;
 		}
 	
