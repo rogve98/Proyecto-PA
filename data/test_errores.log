@@ -1,0 +1,8 @@
+Linea: 5
+Registro: 4,2009,5
+Motivo: Número de columnas incorrecto.
+----------------------------------------
+Linea: 6
+Registro: 5,2010,3,abc
+Motivo: Campo numérico inválido.
+----------------------------------------
