@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -127,8 +128,12 @@ public class Estadigrafo {
         String sustancia = campo(registro, columnaSustancia);
         String anio = campo(registro, columnaAnio);
         if (sustancia != null && anio != null) {
-            porAnio.computeIfAbsent(anio, a -> new HashMap<>())
-                   .merge(sustancia, 1L, Long::sum);
+            Map<String, Long> frecuencias = porAnio.get(anio);
+            if (frecuencias == null) {
+                frecuencias = new HashMap<>();
+                porAnio.put(anio, frecuencias);
+            }
+            sumar(frecuencias, sustancia, 1);
         }
     }
 
@@ -160,10 +165,16 @@ public class Estadigrafo {
             columnas.get(e.getKey()).combinar(e.getValue());
         }
 
-        otro.porAnio.forEach((anio, frecuencias) -> {
-            Map<String, Long> destino = porAnio.computeIfAbsent(anio, a -> new HashMap<>());
-            frecuencias.forEach((sustancia, f) -> destino.merge(sustancia, f, Long::sum));
-        });
+        for (Map.Entry<String, Map<String, Long>> anio : otro.porAnio.entrySet()) {
+            Map<String, Long> destino = porAnio.get(anio.getKey());
+            if (destino == null) {
+                destino = new HashMap<>();
+                porAnio.put(anio.getKey(), destino);
+            }
+            for (Map.Entry<String, Long> e : anio.getValue().entrySet()) {
+                sumar(destino, e.getKey(), e.getValue());
+            }
+        }
     }
 
     // ------------------------------------------------------------- consultas
@@ -214,8 +225,7 @@ public class Estadigrafo {
             throw new IllegalArgumentException("n no puede ser negativo.");
         }
         List<Map.Entry<String, Long>> orden = new ArrayList<>(tabla);
-        orden.sort(Map.Entry.<String, Long>comparingByValue().reversed()
-                .thenComparing(Map.Entry.comparingByKey()));
+        Collections.sort(orden, new ComparadorTop());
         return orden.subList(0, Math.min(n, orden.size()));
     }
 
@@ -224,15 +234,22 @@ public class Estadigrafo {
      * Los años quedan ordenados. Solo cuenta registros con sustancia y año válidos.
      */
     public Map<String, Map<String, Long>> frecuenciasPorAnio() {
-        Map<String, Map<String, Long>> copia = new TreeMap<>();
-        porAnio.forEach((anio, f) -> copia.put(anio, Collections.unmodifiableMap(new TreeMap<>(f))));
+        Map<String, Map<String, Long>> copia = new TreeMap<>(new ComparadorCodigos());
+        for (Map.Entry<String, Map<String, Long>> anio : porAnio.entrySet()) {
+            Map<String, Long> ordenado = new TreeMap<>(new ComparadorCodigos());
+            ordenado.putAll(anio.getValue());
+            copia.put(anio.getKey(), Collections.unmodifiableMap(ordenado));
+        }
         return Collections.unmodifiableMap(copia);
     }
 
     /** Total de registros con sustancia válida en un año. */
     public long totalAnio(String anio) {
-        return porAnio.getOrDefault(anio, Map.of()).values().stream()
-                .mapToLong(Long::longValue).sum();
+        long total = 0;
+        for (long f : porAnio.getOrDefault(anio, Map.of()).values()) {
+            total += f;
+        }
+        return total;
     }
 
     // -------------------------------------------------------------- salidas
@@ -288,6 +305,41 @@ public class Estadigrafo {
                             Long.toString(e.getValue()),
                             Double.toString((double) e.getValue() / total)});
                 }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ auxiliares
+
+    /** Suma una cantidad a la frecuencia de una clave (la crea si no existe). */
+    private static void sumar(Map<String, Long> frecuencias, String clave, long cantidad) {
+        Long actual = frecuencias.get(clave);
+        frecuencias.put(clave, actual == null ? cantidad : actual + cantidad);
+    }
+
+    /** Ordena por frecuencia de mayor a menor; en empate, por código. */
+    private static class ComparadorTop implements Comparator<Map.Entry<String, Long>> {
+        @Override
+        public int compare(Map.Entry<String, Long> a, Map.Entry<String, Long> b) {
+            int porFrecuencia = Long.compare(b.getValue(), a.getValue());
+            if (porFrecuencia != 0) {
+                return porFrecuencia;
+            }
+            return a.getKey().compareTo(b.getKey());
+        }
+    }
+
+    /**
+     * Ordena códigos como números cuando ambos lo son ("2" antes que "10")
+     * y como texto en otro caso.
+     */
+    static class ComparadorCodigos implements Comparator<String> {
+        @Override
+        public int compare(String a, String b) {
+            try {
+                return Double.compare(Double.parseDouble(a), Double.parseDouble(b));
+            } catch (NumberFormatException e) {
+                return a.compareTo(b);
             }
         }
     }
