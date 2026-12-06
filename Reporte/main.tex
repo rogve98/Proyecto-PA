@@ -1,0 +1,18 @@
+% ============================================================
+%  main.tex - Archivo principal para Overleaf
+%  Elige que PDF generar cambiando UNA linea:
+%     \presentacionfalse  -> documento escrito
+%     \presentaciontrue   -> diapositivas
+%  Requiere en la misma carpeta: comun.tex,
+%  documento_teds.tex y presentacion_teds.tex
+% ============================================================
+\newif\ifpresentacion
+
+\presentacionfalse   % <-- cambia a \presentaciontrue para las diapositivas
+
+\ifpresentacion
+  \def\ArchivoPrincipal{presentacion_teds}
+\else
+  \def\ArchivoPrincipal{documento_teds}
+\fi
+\input{\ArchivoPrincipal}

@@ -1,0 +1,286 @@
+% ============================================================
+%  documento_teds.tex - Archivo principal del DOCUMENTO escrito
+%  Requiere comun.tex, portada.tex y apendice_diccionario.tex
+%  en la misma carpeta, y las carpetas figuras/ y datos/.
+%  Compilar con pdfLaTeX.
+%
+%  COMO SE MARCA LO QUE FALTA (ver comun.tex):
+%    \pend{...}         dato corto pendiente (rojo).
+%    \porredactar{...}  recuadro dorado: guia de lo que el equipo
+%                       escribe ahi. Se borra el recuadro (o se apagan
+%                       todos con \mostrarnotasfalse) al terminar.
+%  Los parrafos que ya existian se dejaron tal cual.
+% ============================================================
+\documentclass[11pt,letterpaper]{article}
+
+\input{comun}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\title{\Titulo}
+\author{\Integrantes}
+\date{\Materia\\ \Programa\\[1ex] \Fecha}
+
+\begin{document}
+\input{portada}
+
+\tableofcontents
+\newpage
+
+% ---------- Definicion del problema ----------
+\section{Definici\'on del problema}
+
+Las admisiones a tratamiento por consumo de sustancias se registran
+a\~no con a\~no y forman un archivo de decenas de millones de l\'ineas.
+Leer, filtrar y resumir ese volumen con un solo hilo deja sin usar la
+mayor parte de los n\'ucleos del equipo. El proyecto busca responder
+cu\'anto se reduce el tiempo de procesamiento al dividir el trabajo
+entre varios hilos en Java.
+
+\porredactar{Si quieren ampliar esta secci\'on: por qu\'e eligieron
+este tema (adicciones), qu\'e preguntas sobre los datos quieren
+contestar y qu\'e restricciones pone el enunciado (solo la API del
+JDK, aplicaci\'on para usuario final, multiplataforma).}
+
+% ---------- Dataset ----------
+\section{Dataset}
+
+Se utiliza el conjunto TEDS-A, publicado por SAMHSA. La
+tabla~\ref{tab:dataset} resume sus caracter\'isticas.
+
+\begin{table}[ht]
+  \centering
+  \TablaDataset
+  \caption{Caracter\'isticas del dataset.}
+  \label{tab:dataset}
+\end{table}
+
+Las variables principales que emplea el programa son:
+\begin{itemize}
+  \VariablesPrincipales
+\end{itemize}
+
+\porredactar{Explicar con sus palabras: la unidad de an\'alisis es la
+\emph{admisi\'on}, no la persona; el c\'odigo $-9$ es dato faltante;
+casi todas las columnas son c\'odigos de categor\'ia (por eso se
+analizan frecuencias y proporciones, no medias). Referir al
+ap\'endice~\ref{ap:diccionario}, donde est\'an las 62 columnas con su
+n\'umero \texttt{col}$N$ y los c\'odigos de la sustancia primaria.}
+
+% ---------- Objetivos ----------
+\section{Objetivos}
+
+\subsection*{Objetivo general}
+\ObjetivoGeneral
+
+\subsection*{Objetivos espec\'ificos}
+\begin{enumerate}
+  \ObjetivosEspecificos
+\end{enumerate}
+
+% ---------- Arquitectura ----------
+\section{Organizaci\'on del programa}
+
+\begin{figure}[ht]
+  \centering
+  \DiagramaClases
+  \caption{Paquetes y clases del proyecto.}
+  \label{fig:clases}
+\end{figure}
+
+\porredactar{Describir la figura~\ref{fig:clases}: las dos
+aplicaciones (\texttt{secuencial} y \texttt{concurrente}) comparten
+el paquete \texttt{comun}, y \texttt{CSVProcessor} es el motor que
+usan ambas (valida, filtra, selecciona columnas, escribe y registra
+errores). Mencionar c\'omo se aplican los pilares de la POO
+(encapsulamiento, abstracci\'on, herencia/polimorfismo donde
+aplique) y el manejo de excepciones, que el enunciado pide
+expl\'icitamente.}
+
+% ---------- Solucion secuencial ----------
+\section{Soluci\'on secuencial}
+
+En la versi\'on secuencial un solo hilo recorre el archivo de principio
+a fin en tres etapas: lectura, filtrado y escritura
+(figura~\ref{fig:secuencial}). Esta versi\'on sirve como l\'inea base
+para medir el \emph{speedup} de la soluci\'on concurrente.
+
+\begin{figure}[ht]
+  \centering
+  \DiagramaSecuencial
+  \caption{Flujo de la soluci\'on secuencial.}
+  \label{fig:secuencial}
+\end{figure}
+
+\pend{Describir las clases y m\'etodos principales de la versi\'on
+secuencial}
+
+\porredactar{Puntos a cubrir: c\'omo se piden al usuario las columnas
+y el criterio (\texttt{ColumnSelectorParser},
+\texttt{CSVFilterParser}); qu\'e hace \texttt{CSVReader} y
+\texttt{CSVValidator}; qu\'e se escribe en el archivo de salida
+(\texttt{CSVWriter}) y en el log de errores (\texttt{ErrorLogger});
+c\'omo se mide el tiempo (\texttt{MedidorRendimiento}).}
+
+% ---------- Solucion concurrente ----------
+\section{Soluci\'on concurrente}
+
+La versi\'on concurrente sigue el esquema Manager--Worker
+(figura~\ref{fig:concurrente}). El \emph{manager} parte el archivo en
+bloques y los reparte de forma din\'amica, conforme los \emph{workers}
+se desocupan. Un pool de hilos reutiliza los hilos en lugar de crear uno
+por bloque. Cada \emph{worker} filtra y cuenta su bloque, y al final se
+combinan los conteos parciales.
+
+\begin{figure}[ht]
+  \centering
+  \DiagramaConcurrente
+  \caption{Esquema Manager--Worker con pool de hilos.}
+  \label{fig:concurrente}
+\end{figure}
+
+\pend{Describir el tama\~no de bloque, el n\'umero de hilos y las
+clases de Java utilizadas}
+
+\porredactar{Revisar que el p\'arrafo de arriba coincida con lo
+implementado: en el c\'odigo actual \texttt{DivisorCSV} crea tantos
+fragmentos como procesadores reporta
+\texttt{Runtime.getRuntime().availableProcessors()}, los guarda en una
+carpeta temporal (\texttt{Files.createTempDirectory}) y la borra al
+final (\texttt{eliminarTemporales}); el pool es de tama\~no fijo, con
+un hilo por fragmento. Cubrir tambi\'en los cuatro puntos de la
+metodolog\'ia del enunciado:
+(1) divisi\'on din\'amica seg\'un procesadores;
+(2) pool de hilos, un hilo por subarchivo (\texttt{ExecutorService});
+(3) carpeta temporal que se elimina;
+(4) sincronizaci\'on de la escritura (\texttt{CSVWriter} y
+\texttt{ErrorLogger} con m\'etodos \texttt{synchronized}) y un solo
+archivo de salida, m\'as el log con las l\'ineas no procesadas.
+Explicar c\'omo cada Worker llena su propio \texttt{Estadigrafo} y el
+Manager los une con \texttt{combinar()}, por lo que esa parte no
+requiere candados.}
+
+% ---------- Uso del programa ----------
+\section{Uso del programa}
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Columnas de inter\'es & Criterio de b\'usqueda & Registros que debe aceptar \\
+    \midrule
+    \texttt{*}            & \texttt{col25 = 2} & 11,526,593 \\
+    \texttt{1, 15, 20, 25} & \texttt{col25 = 5} & 6,051,662 \\
+    \texttt{1, 20, 25}     & \texttt{col25 = 4} & 4,666,279 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ejemplos de entrada. La \'ultima columna es la frecuencia
+  que reporta el codebook para cada c\'odigo de \texttt{SUB1}
+  (\texttt{col25}) y sirve para verificar la salida.}
+  \label{tab:ejemplos}
+\end{table}
+
+\porredactar{Explicar c\'omo se ejecutan las dos versiones (comando o
+NetBeans), c\'omo se escriben las columnas (el asterisco es
+``todas'') y el criterio (\texttt{col}$N$, operadores admitidos), y
+qu\'e archivos genera el programa (salida, log de errores,
+estad\'isticas). Si cambia la forma de pedir los datos, actualizar la
+tabla~\ref{tab:ejemplos}. Verificar que las dos versiones den el mismo
+resultado con \texttt{scripts/verificar\_equivalencia.py} del
+repositorio del c\'odigo y reportarlo aqu\'i.}
+
+% ---------- Evaluacion ----------
+\section{Evaluaci\'on}
+
+Ambas soluciones se comparan con tres m\'etricas: el tiempo total de
+ejecuci\'on, las l\'ineas procesadas por segundo y el \emph{speedup},
+definido como
+\[
+  \FormulaSpeedup .
+\]
+Los resultados se registran en la tabla~\ref{tab:rendimiento}.
+
+\begin{table}[ht]
+  \centering
+  \TablaRendimiento
+  \caption{Rendimiento por n\'umero de hilos.}
+  \label{tab:rendimiento}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \GraficaTiempos
+  \caption{Tiempo de ejecuci\'on seg\'un el n\'umero de hilos
+  (subarchivos).}
+  \label{fig:tiempos}
+\end{figure}
+
+\porredactar{Llenar \texttt{\textbackslash FilasRendimiento} en
+\texttt{comun.tex} y \texttt{datos/tiempos.csv} con las mediciones
+reales (indicar el equipo: procesador, n\'ucleos, RAM, disco, sistema
+operativo y versi\'on de Java; y cu\'antas repeticiones se promediaron).
+Luego poner \texttt{\textbackslash tiemposlistostrue} en
+\texttt{comun.tex} para que aparezca la gr\'afica. Analizar los tres
+criterios del enunciado: tiempo secuencial, tiempo con hilos y n\'umero
+de hilos que mejor resuelve el problema, y por qu\'e el
+\emph{speedup} deja de crecer (lectura de disco, divisi\'on del
+archivo, sincronizaci\'on de la escritura).}
+
+% ---------- Analisis de datos ----------
+\section{An\'alisis de datos}
+
+Como resultados estad\'isticos se espera obtener el top 3 de sustancias
+y la serie por a\~no de cada una. \pend{Agregar los resultados cuando
+est\'en las corridas}
+
+\begin{figure}[ht]
+  \centering
+  \GraficaSustancias
+  \caption{Proporci\'on anual de admisiones por sustancia primaria
+  (\texttt{SUB1}), 2006--2023. La proporci\'on se calcula sobre las
+  admisiones con sustancia registrada de cada a\~no (sin el c\'odigo
+  $-9$).}
+  \label{fig:sustancias}
+\end{figure}
+
+\porredactar{Los datos de \texttt{datos/frecuencias\_por\_anio.csv} se
+calcularon del CSV completo para tener la gr\'afica lista y tienen el
+mismo formato que genera
+\texttt{Estadigrafo.guardarFrecuenciasPorAnio}; al correr el programa,
+sustituir el archivo por el que genere su versi\'on final (la gr\'afica
+se actualiza sola). Sus totales coinciden con el codebook: alcohol
+11,526,593; hero\'ina 6,051,662; marihuana 4,666,279.
+Escribir la interpretaci\'on: qu\'e sustancias forman el top 3, c\'omo
+cambia su peso de 2006 a 2023 y qu\'e lectura cr\'itica hacen
+(el enunciado dice que ning\'un an\'alisis tiene sentido sin ella).
+Pueden agregar otras gr\'aficas con las columnas que filtren
+(edad, sexo, regi\'on).}
+
+% ---------- Conclusiones ----------
+\section{Conclusiones}
+
+\porredactar{Conclusiones del equipo: si se cumplieron los objetivos,
+qu\'e se aprendi\'o sobre concurrencia en Java, limitaciones y
+posibles mejoras (por ejemplo, comparar con hilos virtuales, que el
+enunciado deja como opcional).}
+
+% ---------- Referencias ----------
+\begin{thebibliography}{9}
+  \bibitem{teds}
+    Substance Abuse and Mental Health Services Administration (SAMHSA).
+    \emph{Treatment Episode Data Set: Admissions (TEDS-A) 2006--2023},
+    archivo de uso p\'ublico y codebook.
+    \pend{Agregar la URL de descarga}
+  \bibitem{java}
+    Oracle. \emph{Java Platform, Standard Edition API Specification}
+    (paquetes \texttt{java.nio.file} y \texttt{java.util.concurrent}).
+    \pend{Agregar versi\'on de Java y URL}
+\end{thebibliography}
+
+% ---------- Apendices ----------
+\appendix
+\input{apendice_diccionario}
+
+\end{document}

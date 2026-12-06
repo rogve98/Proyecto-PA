@@ -1,0 +1,115 @@
+% ============================================================
+%  apendice_diccionario.tex - Generado a partir de docs/diccionario_datos.md
+%  del repositorio del codigo (codebook de SAMHSA). Es material de
+%  referencia: si se cambia algo, conviene cambiarlo tambien alla.
+% ============================================================
+\section{Diccionario de datos}\label{ap:diccionario}
+
+\porredactar{Escribir uno o dos p\'arrafos propios que presenten este ap\'endice: de d\'onde sale la informaci\'on (codebook de SAMHSA), que el n\'umero $N$ es el que se usa en el criterio de b\'usqueda como \texttt{col}$N$ y que el c\'odigo $-9$ indica dato faltante.}
+
+{\small
+\begin{longtable}{@{}r l p{0.52\textwidth} l@{}}
+\caption{Columnas del archivo TEDS-A 2006--2023.}\label{tab:columnas}\\
+\toprule
+$N$ & Columna & Descripci\'on & Tipo \\
+\midrule\endfirsthead
+\toprule
+$N$ & Columna & Descripci\'on & Tipo \\
+\midrule\endhead
+\bottomrule\endfoot
+1 & \texttt{ADMYR} & Año de admisión & Año \\
+2 & \texttt{CASEID} & Identificador del caso (único por registro) & Identificador \\
+3 & \texttt{STFIPS} & Estado (código FIPS del censo) & Categ\'orica \\
+4 & \texttt{EDUC} & Escolaridad & Categ\'orica \\
+5 & \texttt{MARSTAT} & Estado civil & Categ\'orica \\
+6 & \texttt{SERVICES} & Tipo de servicio o modalidad de tratamiento & Categ\'orica \\
+7 & \texttt{DETCRIM} & Detalle de la referencia del sistema de justicia & Categ\'orica \\
+8 & \texttt{NOPRIOR} & Tratamientos previos por consumo de sustancias & Categ\'orica \\
+9 & \texttt{PSOURCE} & Fuente de referencia & Categ\'orica \\
+10 & \texttt{ARRESTS} & Arrestos en los últimos 30 días & Categ\'orica \\
+11 & \texttt{EMPLOY} & Situación laboral & Categ\'orica \\
+12 & \texttt{METHUSE} & Terapia de opioides asistida con medicamento & Categ\'orica \\
+13 & \texttt{PSYPROB} & Trastorno mental concurrente con el de consumo & Categ\'orica \\
+14 & \texttt{PREG} & Embarazada al ingresar & Categ\'orica \\
+15 & \texttt{SEX} & Sexo & Categ\'orica \\
+16 & \texttt{VET} & Veterano de las fuerzas armadas & Categ\'orica \\
+17 & \texttt{LIVARAG} & Situación de vivienda & Categ\'orica \\
+18 & \texttt{DAYWAIT} & Días de espera para ingresar al tratamiento & Categ\'orica \\
+19 & \texttt{DSMCRIT} & Diagnóstico DSM & Categ\'orica \\
+20 & \texttt{AGE} & Edad al ingresar (rangos) & Categ\'orica \\
+21 & \texttt{RACE} & Raza & Categ\'orica \\
+22 & \texttt{ETHNIC} & Origen hispano o latino & Categ\'orica \\
+23 & \texttt{DETNLF} & Detalle de quienes no están en la fuerza laboral & Categ\'orica \\
+24 & \texttt{PRIMINC} & Fuente principal de ingresos & Categ\'orica \\
+25 & \texttt{SUB1} & Sustancia primaria & Categ\'orica \\
+26 & \texttt{SUB2} & Sustancia secundaria & Categ\'orica \\
+27 & \texttt{SUB3} & Sustancia terciaria & Categ\'orica \\
+28 & \texttt{ROUTE1} & Vía de administración de la sustancia primaria & Categ\'orica \\
+29 & \texttt{ROUTE2} & Vía de administración de la secundaria & Categ\'orica \\
+30 & \texttt{ROUTE3} & Vía de administración de la terciaria & Categ\'orica \\
+31 & \texttt{FREQ1} & Frecuencia de uso de la sustancia primaria & Categ\'orica \\
+32 & \texttt{FREQ2} & Frecuencia de uso de la secundaria & Categ\'orica \\
+33 & \texttt{FREQ3} & Frecuencia de uso de la terciaria & Categ\'orica \\
+34 & \texttt{FRSTUSE1} & Edad de primer uso de la sustancia primaria & Categ\'orica \\
+35 & \texttt{FRSTUSE2} & Edad de primer uso de la secundaria & Categ\'orica \\
+36 & \texttt{FRSTUSE3} & Edad de primer uso de la terciaria & Categ\'orica \\
+37 & \texttt{HLTHINS} & Seguro de salud & Categ\'orica \\
+38 & \texttt{PRIMPAY} & Fuente principal de pago & Categ\'orica \\
+39 & \texttt{FREQ\_ATND\_SELF\_HELP} & Asistencia a grupos de autoayuda en los últimos 30 días & Categ\'orica \\
+40 & \texttt{ALCFLG} & Alcohol reportado & Bandera 0/1 \\
+41 & \texttt{COKEFLG} & Cocaína/crack reportada & Bandera 0/1 \\
+42 & \texttt{MARFLG} & Marihuana/hachís reportada & Bandera 0/1 \\
+43 & \texttt{HERFLG} & Heroína reportada & Bandera 0/1 \\
+44 & \texttt{METHFLG} & Metadona sin receta reportada & Bandera 0/1 \\
+45 & \texttt{OPSYNFLG} & Otros opiáceos/sintéticos reportados & Bandera 0/1 \\
+46 & \texttt{PCPFLG} & PCP reportado & Bandera 0/1 \\
+47 & \texttt{HALLFLG} & Alucinógenos reportados & Bandera 0/1 \\
+48 & \texttt{MTHAMFLG} & Metanfetamina reportada & Bandera 0/1 \\
+49 & \texttt{AMPHFLG} & Otras anfetaminas reportadas & Bandera 0/1 \\
+50 & \texttt{STIMFLG} & Otros estimulantes reportados & Bandera 0/1 \\
+51 & \texttt{BENZFLG} & Benzodiacepinas reportadas & Bandera 0/1 \\
+52 & \texttt{TRNQFLG} & Otros tranquilizantes reportados & Bandera 0/1 \\
+53 & \texttt{BARBFLG} & Barbitúricos reportados & Bandera 0/1 \\
+54 & \texttt{SEDHPFLG} & Otros sedantes/hipnóticos reportados & Bandera 0/1 \\
+55 & \texttt{INHFLG} & Inhalantes reportados & Bandera 0/1 \\
+56 & \texttt{OTCFLG} & Medicamentos de venta libre reportados & Bandera 0/1 \\
+57 & \texttt{OTHERFLG} & Otra droga reportada & Bandera 0/1 \\
+58 & \texttt{DIVISION} & División censal & Categ\'orica \\
+59 & \texttt{REGION} & Región censal & Categ\'orica \\
+60 & \texttt{IDU} & Uso de drogas inyectadas reportado & Categ\'orica \\
+61 & \texttt{ALCDRUG} & Tipo de consumo (alcohol, drogas o ambos) & Categ\'orica \\
+62 & \texttt{CBSA2020} & Área estadística metropolitana o micropolitana (CBSA 2020) & Código de área \\
+\end{longtable}
+}
+
+\begin{table}[ht]
+  \centering\small
+  \begin{tabular}{@{}rlr@{}}
+    \toprule
+    C\'odigo & Sustancia primaria (\texttt{SUB1}, \texttt{col25}) & Frecuencia en el codebook \\
+    \midrule
+    1 & Ninguna & 535,729 \\
+    2 & Alcohol & 11,526,593 \\
+    3 & Cocaína/crack & 2,427,901 \\
+    4 & Marihuana/hachís & 4,666,279 \\
+    5 & Heroína & 6,051,662 \\
+    6 & Metadona sin receta & 76,199 \\
+    7 & Otros opiáceos y sintéticos & 2,535,078 \\
+    8 & PCP & 80,337 \\
+    9 & Alucinógenos & 36,372 \\
+    10 & Metanfetamina & 2,798,194 \\
+    11 & Otras anfetaminas & 161,337 \\
+    12 & Otros estimulantes & 33,391 \\
+    13 & Benzodiacepinas & 278,142 \\
+    14 & Otros tranquilizantes & 5,532 \\
+    15 & Barbitúricos & 18,373 \\
+    16 & Otros sedantes o hipnóticos & 44,047 \\
+    17 & Inhalantes & 18,134 \\
+    18 & Medicamentos de venta libre & 18,029 \\
+    19 & Otras drogas & 182,649 \\
+    $-9$ & Faltante / desconocido & 1,453,155 \\
+    \bottomrule
+  \end{tabular}
+  \caption{C\'odigos de la sustancia primaria y frecuencias que reporta el codebook para el archivo completo.}
+  \label{tab:sub1}
+\end{table}

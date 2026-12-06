@@ -1,0 +1,270 @@
+% ============================================================
+%  comun.tex - Contenido compartido
+%  Lo cargan documento_teds.tex y presentacion_teds.tex con
+%  \input{comun}. Lo que se cambie aqui cambia en los dos PDF.
+%  Este archivo NO se compila solo.
+% ============================================================
+
+% ---------- Paquetes comunes ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{pgfplotstable}
+\usepackage{tcolorbox}
+
+% Colores institucionales: azul y oro UNAM
+\definecolor{azulUNAM}{RGB}{0,45,106}
+\definecolor{oroUNAM}{RGB}{191,148,38}
+
+% ============================================================
+%  MARCAS PARA EL EQUIPO
+%  \pend{...}        -> dato corto que falta (texto rojo entre corchetes)
+%  \porredactar{...} -> recuadro dorado con lo que el equipo debe
+%                       escribir en esa parte; lo de adentro es una
+%                       guia, NO texto para el reporte.
+%  Para la version final: cambiar \mostrarnotastrue por
+%  \mostrarnotasfalse y todos los recuadros desaparecen.
+%  (Buscar "porredactar" y "pend" en Overleaf con Ctrl+F.)
+% ============================================================
+\newif\ifmostrarnotas
+\mostrarnotastrue   % <-- cambiar a \mostrarnotasfalse para entregar
+
+% Grafica de tiempos: poner \tiemposlistostrue cuando datos/tiempos.csv
+% ya tenga las mediciones reales (columnas: hilos,tiempo_s).
+\newif\iftiemposlistos
+\tiemposlistosfalse
+
+% Marca visible para datos que falta completar
+\newcommand{\pend}[1]{\textcolor{red}{[#1]}}
+
+\newcommand{\porredactar}[1]{%
+  \ifmostrarnotas
+    \begin{tcolorbox}[colback=oroUNAM!8, colframe=oroUNAM!90!black,
+      boxrule=0.6pt, arc=2pt, left=4pt, right=4pt, top=3pt, bottom=3pt,
+      fontupper=\small\sffamily,
+      title={\small\sffamily\bfseries POR REDACTAR (equipo)},
+      coltitle=white, colbacktitle=oroUNAM!90!black]
+      #1
+    \end{tcolorbox}%
+  \fi}
+
+% ============================================================
+%  DATOS DEL PROYECTO  (llenar aqui, una sola vez)
+% ============================================================
+\newcommand{\Titulo}{Procesamiento concurrente de registros de
+  admisiones a tratamiento por consumo de sustancias mediante Java}
+\newcommand{\TituloCorto}{Procesamiento concurrente de TEDS-A}
+\newcommand{\Integrantes}{Bernardo Chagoya Torres \and Oscar Hernández Guerrero
+  \and Rodrigo Vega Vilchis}
+\newcommand{\Materia}{Programaci\'on Avanzada}
+\newcommand{\Programa}{%Especializaci\'on en C\'omputo de Alto
+  %Rendimiento, UNAM.\\
+  Posgrado en Ciencia e Ingeniería de la Computación, UNAM.}
+\newcommand{\Fecha}{\today}
+% Datos de la portada del reporte
+\newcommand{\Universidad}{Universidad Nacional Aut\'onoma de M\'exico}
+\newcommand{\UniversidadPortada}{Universidad Nacional\\ Aut\'onoma de M\'exico}
+\newcommand{\Posgrado}{Posgrado en Ciencia e Ingenier\'ia de la Computaci\'on}
+\newcommand{\Especializacion}{Especializaci\'on en C\'omputo de Alto Rendimiento}
+\newcommand{\Semestre}{Semestre 2027-1}
+\newcommand{\Equipo}{Equipo \textit{Maestros del Cristal}}
+\newcommand{\Profesor}{Dra. María Elena Lárraga Ramírez \\
+                       Dr. Fernando Reyes Gómez}
+\newcommand{\Lugar}{Ciudad de M\'exico}
+
+% Dataset
+\newcommand{\Periodo}{2006--2023}
+\newcommand{\Registros}{32,947,133}
+\newcommand{\Formato}{CSV, 4.6 GB}
+\newcommand{\VariablesPrincipales}{%
+  \item CASEID: Identificador del registro
+  \item ADMYR: Año de admisión
+  \item SUB1:	Sustancia primaria
+  \item AGE: Grupo de edad
+  \item SEX: Sexo
+}
+
+% Objetivos
+\newcommand{\ObjetivoGeneral}{Desarrollar una aplicación secuencial y concurrente en Java para el procesamiento de grandes volúmenes de registros de admisiones a tratamiento por consumo de sustancias.}
+\newcommand{\ObjetivosEspecificos}{%
+  \item Obtener el top 3 de patrones de consumo con m\'as admisiones.
+  \item Describir su evoluci\'on temporal a lo largo del periodo.
+  \item Comparar el rendimiento de la soluci\'on secuencial contra la
+        concurrente.
+}
+
+% Resultados: una fila por numero de hilos
+% Hilos & Tiempo (s) & Lineas/s & S(n)
+\newcommand{\FilasRendimiento}{%
+  1 & \pend{--} & \pend{--} & 1.00 \\
+  2 & \pend{--} & \pend{--} & \pend{--} \\
+  4 & \pend{--} & \pend{--} & \pend{--} \\
+  8 & \pend{--} & \pend{--} & \pend{--} \\
+}
+
+% ============================================================
+%  TABLAS COMPARTIDAS
+% ============================================================
+\newcommand{\TablaDataset}{%
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Nombre    & TEDS-A \\
+    Fuente    & SAMHSA \\
+    Periodo   & \Periodo \\
+    Registros & \Registros \\
+    Formato   & \Formato \\
+    \bottomrule
+  \end{tabular}%
+}
+
+\newcommand{\TablaRendimiento}{%
+  \begin{tabular}{@{}rrrr@{}}
+    \toprule
+    Hilos & Tiempo (s) & L\'ineas/s & $S(n)$ \\
+    \midrule
+    \FilasRendimiento
+    \bottomrule
+  \end{tabular}%
+}
+
+\newcommand{\FormulaSpeedup}{%
+  S(n)=\dfrac{T_{\text{secuencial}}}{T_{n\text{ hilos}}}}
+
+% ============================================================
+%  DIAGRAMAS COMPARTIDOS
+% ============================================================
+\tikzset{
+  caja/.style={draw, rounded corners, thick, fill=blue!10,
+               minimum height=9mm, minimum width=24mm, align=center,
+               font=\small},
+  dato/.style={draw, cylinder, shape border rotate=90, aspect=0.25,
+               thick, fill=orange!20, minimum height=11mm,
+               minimum width=18mm, align=center, font=\small},
+  jefe/.style={caja, fill=red!15},
+  obrero/.style={caja, fill=green!15, minimum width=20mm},
+  flecha/.style={-{Stealth[length=2.5mm]}, thick}
+}
+
+\newcommand{\DiagramaSecuencial}{%
+  \begin{tikzpicture}[node distance=9mm]
+    \node[dato]              (csv) {Archivo\\TEDS-A};
+    \node[caja, right=of csv] (lec) {Lectura\\l\'inea por l\'inea};
+    \node[caja, right=of lec] (fil) {Filtrado\\y conteo};
+    \node[caja, right=of fil] (esc) {Escritura\\de resultados};
+    \node[dato, right=of esc] (out) {Archivo\\de salida};
+    \draw[flecha] (csv) -- (lec);
+    \draw[flecha] (lec) -- (fil);
+    \draw[flecha] (fil) -- (esc);
+    \draw[flecha] (esc) -- (out);
+  \end{tikzpicture}%
+}
+
+\newcommand{\DiagramaConcurrente}{%
+  \begin{tikzpicture}[node distance=7mm and 16mm]
+    \node[dato]                      (csv) {Archivo\\TEDS-A};
+    \node[jefe, right=of csv]        (man) {Manager\\divisi\'on din\'amica};
+    \node[obrero, right=of man, yshift=11mm]  (w1) {Worker 1};
+    \node[obrero, right=of man]               (w2) {Worker 2};
+    \node[obrero, right=of man, yshift=-11mm] (wn) {Worker $n$};
+    \node[caja, right=of w2]         (red) {Combinaci\'on\\de resultados};
+    \node[draw, dashed, thick, inner sep=2mm, fit=(w1)(w2)(wn),
+          label={[font=\scriptsize]above:Pool de hilos}] (pool) {};
+    \draw[flecha] (csv) -- (man);
+    \draw[flecha] (man) -- (w1.west);
+    \draw[flecha] (man) -- (w2.west);
+    \draw[flecha] (man) -- (wn.west);
+    \draw[flecha] (w1.east) -- (red);
+    \draw[flecha] (w2.east) -- (red);
+    \draw[flecha] (wn.east) -- (red);
+  \end{tikzpicture}%
+}
+
+% ============================================================
+%  DIAGRAMA DE PAQUETES Y CLASES (refleja el repositorio del codigo)
+% ============================================================
+\tikzset{
+  paquete/.style={draw=azulUNAM, thick, rounded corners, fill=azulUNAM!6,
+    align=left, font=\footnotesize\ttfamily, inner sep=2mm},
+  titpaq/.style={font=\footnotesize\bfseries\sffamily, text=azulUNAM}
+}
+\newcommand{\DiagramaClases}{%
+\begin{tikzpicture}[node distance=8mm and 12mm]
+  \node[paquete] (comun) {%
+    CSVReader\\ CSVValidator\\ CSVFilter, CSVFilterParser\\
+    ColumnSelector, ColumnSelectorParser\\
+    CSVProcessor\\ CSVWriter (synchronized)\\
+    ErrorLogger (synchronized)\\ ResultadoProcesamiento\\
+    MedidorRendimiento};
+  \node[titpaq, above=1mm of comun] {comun};
+  \node[paquete, right=of comun] (est) {Estadigrafo\\ EstadisticaColumna};
+  \node[titpaq, above=1mm of est] {comun.estadistica};
+  \node[paquete, left=of comun, yshift=12mm] (sec) {Main};
+  \node[titpaq, above=1mm of sec] {secuencial};
+  \node[paquete, left=of comun, yshift=-14mm] (con) {Main\\ DivisorCSV\\ FragmentoCSV};
+  \node[titpaq, above=1mm of con] {concurrente};
+  \draw[flecha, dashed] (sec.east) -- (comun.west |- sec.east);
+  \draw[flecha, dashed] (con.east) -- (comun.west |- con.east);
+  \draw[flecha, dashed] (comun.east |- est.west) -- (est.west);
+\end{tikzpicture}%
+}
+
+% ============================================================
+%  GRAFICAS (leen los archivos de la carpeta datos/)
+% ============================================================
+% Tiempo vs. numero de hilos: datos/tiempos.csv (hilos,tiempo_s)
+\newcommand{\GraficaTiempos}{%
+\iftiemposlistos
+\begin{tikzpicture}
+  \begin{axis}[width=0.8\linewidth, height=6cm,
+      xlabel={N\'umero de hilos (subarchivos)}, ylabel={Tiempo (s)},
+      grid=major, grid style={gray!25}, xtick=data,
+      every axis plot/.append style={thick}]
+    \addplot[color=azulUNAM, mark=*]
+      table[x=hilos, y=tiempo_s, col sep=comma] {datos/tiempos.csv};
+  \end{axis}
+\end{tikzpicture}%
+\else
+\fbox{\parbox{0.8\linewidth}{\centering\vspace{1.5cm}
+  \textcolor{red}{[Gr\'afica pendiente: llenar \texttt{datos/tiempos.csv}
+  y poner \texttt{\textbackslash tiemposlistostrue} en \texttt{comun.tex}]}
+  \vspace{1.5cm}}}%
+\fi
+}
+
+% Proporcion anual por sustancia: datos/frecuencias_por_anio.csv
+% (ADMYR,SUB1,frecuencia,proporcion), formato de
+% Estadigrafo.guardarFrecuenciasPorAnio
+\newcommand{\curvaSustancia}[3]{% codigo, color, etiqueta
+  \addplot[color=#2, mark=none, very thick, unbounded coords=discard]
+    table[x=ADMYR, col sep=comma,
+      y expr={\thisrow{SUB1}==#1 ? \thisrow{proporcion}*100 : nan}]
+    {datos/frecuencias_por_anio.csv};
+  \addlegendentry{#3}}
+\newcommand{\GraficaSustancias}{%
+\begin{tikzpicture}
+  \begin{axis}[width=0.95\linewidth, height=7.5cm,
+      xlabel={A\~no de admisi\'on}, ylabel={Admisiones (\%)},
+      xmin=2006, xmax=2023, ymin=0,
+      xtick={2006,2008,...,2022},
+      x tick label style={/pgf/number format/1000 sep={}},
+      y tick label style={/pgf/number format/.cd, fixed, use comma},
+      grid=major, grid style={gray!25},
+      legend style={font=\footnotesize, at={(0.5,-0.32)}, anchor=north,
+        legend columns=3, draw=none}]
+    \curvaSustancia{2}{azulUNAM}{Alcohol}
+    \curvaSustancia{5}{oroUNAM}{Hero\'ina}
+    \curvaSustancia{4}{azulUNAM!45}{Marihuana/hach\'is}
+    \curvaSustancia{10}{red!55!black}{Metanfetamina}
+    \curvaSustancia{7}{gray, dashed}{Otros opi\'aceos}
+    \curvaSustancia{3}{oroUNAM!60!black, dashed}{Coca\'ina/crack}
+  \end{axis}
+\end{tikzpicture}%
+}

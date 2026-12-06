@@ -1,0 +1,74 @@
+% ============================================================
+%  portada.tex - Portada del reporte (la carga documento_teds.tex)
+%  Los textos salen de comun.tex (\Titulo, \Integrantes, \Profesor,
+%  \Equipo, etc.); aqui solo esta el acomodo.
+%  Logos: figuras/escudo_unam.png y figuras/logo_iimas.png
+% ============================================================
+\begin{titlepage}
+  \newgeometry{margin=2cm}
+  \centering
+
+  % ---- Encabezado: escudo UNAM | textos | logo IIMAS ----
+  \begin{minipage}[c]{0.19\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figuras/escudo_unam.png}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.58\textwidth}
+    \centering
+    {\large\bfseries\scshape \UniversidadPortada\par}
+    \vspace{3mm}
+    {\color{azulUNAM}\rule{\linewidth}{1.2pt}\par}
+    \vspace{2mm}
+    {\normalsize \Posgrado\par}
+    \vspace{1mm}
+    {}%{\small \Especializacion\par}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.17\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figuras/logo_iimas.png}
+  \end{minipage}
+
+  \vspace{2.2cm}
+
+  % ---- Materia y tipo de documento ----
+  {\Large \Materia\par}
+  \vspace{2mm}
+  {\large \Semestre\par}
+  \vspace{1.2cm}
+
+  {\color{oroUNAM}\rule{0.35\textwidth}{2pt}\par}
+  \vspace{6mm}
+  {\large\scshape Proyecto final\par}
+  \vspace{6mm}
+
+  % ---- Titulo ----
+  \begin{minipage}{0.85\textwidth}
+    \centering
+    {\LARGE\bfseries\color{azulUNAM} \Titulo\par}
+  \end{minipage}
+
+  \vspace{6mm}
+  {\color{oroUNAM}\rule{0.35\textwidth}{2pt}\par}
+
+  \vfill
+
+  % ---- Equipo ----
+  {\large\bfseries \Equipo\par}
+  \vspace{3mm}
+  {\large \renewcommand{\and}{\par\vspace{1mm}}\Integrantes\par}
+
+  \vspace{1.2cm}
+  {\normalsize Docentes: \Profesor\par}
+
+  \vfill
+
+  % ---- Pie: franja azul y oro ----
+  {\color{azulUNAM}\rule{\textwidth}{3pt}}\\[-1.1ex]
+  {\color{oroUNAM}\rule{\textwidth}{1.2pt}\par}
+  \vspace{2mm}
+  {\normalsize \Lugar, \Fecha\par}
+
+  \restoregeometry
+\end{titlepage}
