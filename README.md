@@ -1,6 +1,8 @@
 # Proyecto-PA
 En este repositorio se encuentra el desarrollo de proyecto de Programación Avanzada que consiste en el procesamiento concurrente de registros de admisiones a tratamiento por consumo de sustancias mediante Java.
 
+Sitio donde se obtuvo el dataset: https://www.samhsa.gov/data/data-we-collect/teds-treatment-episode-data-set/datafiles/teds-a-2006-2023
+
 ## Módulo estadístico (`comun.estadistica`)
 
 ### `Estadigrafo`
