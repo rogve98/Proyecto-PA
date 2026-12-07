@@ -14,12 +14,12 @@ Compilar con pdfLaTeX.
 |---|---|
 | `main.tex` | Elige reporte o presentación. |
 | `comun.tex` | Datos del proyecto, tablas, diagramas y gráficas que comparten el reporte y la presentación. |
-| `portada.tex` | Portada del reporte (logos UNAM e IIMAS). |
+| `portada.tex` | Portada del reporte (escudo de la UNAM y logo del Posgrado). |
 | `documento_teds.tex` | Reporte. |
 | `apendice_diccionario.tex` | Apéndice: las 62 columnas (`colN`) y los códigos de la sustancia primaria. |
 | `presentacion_teds_final.tex` | Presentación de la exposición: introducción, objetivos, metodología, uso, evaluación, resultados y conclusiones. |
 | `presentacion_teds_inicial.tex` | Presentación del avance (24 de noviembre), se conserva como referencia. |
-| `figuras/` | Escudo de la UNAM y logo del IIMAS. |
+| `figuras/` | Escudo de la UNAM y logo del Posgrado UNAM. |
 | `datos/tiempos.csv` | Tiempos medidos con el dataset completo (`hilos,tiempo_s`). |
 | `datos/frecuencias_por_anio.csv` | Frecuencias y proporciones por año y sustancia (`Estadigrafo.guardarFrecuenciasPorAnio`). |
 | `pdf/` | Solo en el repositorio del código: los PDF compilados del reporte y la presentación. |
