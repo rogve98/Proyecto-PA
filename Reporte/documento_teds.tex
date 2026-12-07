@@ -18,6 +18,8 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
 \usepackage{hyperref}
 \hypersetup{
 	colorlinks=true,
@@ -244,42 +246,69 @@ realiza dentro de un bloque \texttt{finally}.
 % ---------- Uso del programa ----------
 \section{Uso del programa}
 
-\begin{table}[h!]
-  \centering
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Columnas de inter\'es & Criterio de b\'usqueda & Registros que debe aceptar \\
-    \midrule
-    \texttt{*}            & \texttt{col25 = 2} & 11,526,593 \\
-    \texttt{1, 15, 20, 25} & \texttt{col25 = 5} & 6,051,662 \\
-    \texttt{1, 20, 25}     & \texttt{col25 = 4} & 4,666,279 \\
-    \bottomrule
-  \end{tabular}
-  \caption{Ejemplos de entrada. La \'ultima columna es la frecuencia
-  que reporta el codebook para cada c\'odigo de \texttt{SUB1}
-  (\texttt{col25}) y sirve para verificar la salida.}
-  \label{tab:ejemplos}
+\begin{table}[ht]
+	\centering
+	\begin{tabular}{@{}llr@{}}
+		\toprule
+		\rowcolor{gray!15}
+		Columnas de inter\'es & Criterio & Registros aceptados \\
+		\midrule
+		\texttt{*}            & \texttt{col25 = 2} & 11,526,593 \\
+		\texttt{1,15,20,25}   & \texttt{col25 = 5} & 6,051,662 \\
+		\texttt{1,20,25}      & \texttt{col25 = 4} & 4,666,279 \\
+		\midrule
+		\texttt{1,2,25}       & \texttt{col25 > 0} & 31,493,978 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Ejemplos de consultas. Las primeras tres filas
+		corresponden a frecuencias de referencia del diccionario
+		de datos, mientras que la \'ultima corresponde al
+		resultado del experimento realizado.}
+	\label{tab:ejemplos}
 \end{table}
 
-\porredactar{Explicar c\'omo se ejecutan las dos versiones (comando o
-NetBeans), c\'omo se escriben las columnas (el asterisco es
-``todas'') y el criterio (\texttt{col}$N$, operadores admitidos), y
-qu\'e archivos genera el programa (salida, log de errores,
-estad\'isticas). Si cambia la forma de pedir los datos, actualizar la
-tabla~\ref{tab:ejemplos}. Verificar que las dos versiones den el mismo
-resultado con \texttt{scripts/verificar\_equivalencia.py} del
-repositorio del c\'odigo y reportarlo aqu\'i.}
+El programa permite configurar las consultas sin modificar
+el código fuente. Las columnas de interés se especifican
+mediante sus índices, comenzando desde uno y separándolos
+por comas. Alternativamente, el símbolo \texttt{*} permite
+seleccionar todas las columnas del archivo.
+
+El criterio de búsqueda se expresa mediante la sintaxis
+\texttt{colN operador valor}, donde \texttt{N} corresponde
+al índice de la columna sobre la cual se aplica el filtro.
+Los operadores admitidos son $=$, $\neq$, $>$, $<$,
+$\geq$ y $\leq$, representados respectivamente mediante
+\texttt{=}, \texttt{!=}, \texttt{>}, \texttt{<},
+\texttt{>=} y \texttt{<=}. Para valores de tipo texto
+se utilizan comillas dobles y únicamente los operadores
+de igualdad y desigualdad.
+
+En el conjunto de datos TEDS-A, la expresión \texttt{col25}
+hace referencia a la variable \texttt{SUB1}, correspondiente
+a la sustancia primaria asociada a cada admisión.
+La tabla~\ref{tab:ejemplos} presenta diferentes ejemplos
+de consultas sobre esta variable.
 
 % ---------- Evaluacion ----------
 \section{Evaluaci\'on}
 
-Ambas soluciones se comparan con tres m\'etricas: el tiempo total de
-ejecuci\'on, las l\'ineas procesadas por segundo y el \emph{speedup},
-definido como
+Ambas soluciones se comparan mediante tres métricas:
+el tiempo total de ejecución, la tasa de procesamiento
+y el \emph{speedup}. La tasa de procesamiento se define como
 \[
-  \FormulaSpeedup .
+R(n)=\frac{N}{T(n)},
 \]
-Los resultados se registran en la tabla~\ref{tab:rendimiento}.
+donde $N$ es el número total de registros procesados
+y $T(n)$ es el tiempo de ejecución correspondiente
+a una configuración de $n$ hilos.
+
+Por otra parte, el \emph{speedup} se define como
+\[
+\FormulaSpeedup,
+\]
+y permite cuantificar la aceleración de la solución
+concurrente respecto a la solución secuencial. Los resultados experimentales se presentan en la
+tabla~\ref{tab:rendimiento}.
 
 \begin{table}[ht]
   \centering
@@ -296,23 +325,110 @@ Los resultados se registran en la tabla~\ref{tab:rendimiento}.
   \label{fig:tiempos}
 \end{figure}
 
-\porredactar{Llenar \texttt{\textbackslash FilasRendimiento} en
-\texttt{comun.tex} y \texttt{datos/tiempos.csv} con las mediciones
-reales (indicar el equipo: procesador, n\'ucleos, RAM, disco, sistema
-operativo y versi\'on de Java; y cu\'antas repeticiones se promediaron).
-Luego poner \texttt{\textbackslash tiemposlistostrue} en
-\texttt{comun.tex} para que aparezca la gr\'afica. Analizar los tres
-criterios del enunciado: tiempo secuencial, tiempo con hilos y n\'umero
-de hilos que mejor resuelve el problema, y por qu\'e el
-\emph{speedup} deja de crecer (lectura de disco, divisi\'on del
-archivo, sincronizaci\'on de la escritura).}
+\begin{table}[ht]
+	\centering
+	\begin{tabular}{ll}
+		\toprule
+		Característica & Especificación \\
+		\midrule
+		Procesador & Intel(R) Core(TM) Ultra 7 155H\\
+		Núcleos físicos &   16 \\
+		Procesadores lógicos & 22 \\
+		Memoria RAM &  15.52\\
+		Almacenamiento & SSD\\
+		Sistema operativo & Windows \\
+		Versión de Java & 25.0.4.1\\
+		Repeticiones por configuración & 1 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Características del equipo utilizado para
+		la evaluación experimental.}
+	\label{tab:hardware}
+\end{table}
+
+Para la evaluación experimental se utilizó el conjunto
+completo de datos TEDS-A, compuesto por 32,947,133
+registros y con un tamaño aproximado de 4.89 GB. Se establecieron las mismas condiciones de procesamiento para ambas implementaciones, seleccionando las columnas \texttt{1,2,25} y utilizando el criterio de búsqueda \texttt{col25 > 0}.
+
+Para la solución concurrente se evaluaron seis configuraciones, correspondientes a múltiplos del número de procesadores disponibles para la JVM:
+\[
+n \in \{22,44,66,88,110,132\}.
+\]
+
+Se realizó una ejecución por configuración, utilizando
+la solución secuencial como línea base para calcular
+la aceleración. Las características del equipo se
+presentan en la tabla~\ref{tab:hardware}. Los resultados de la tabla~\ref{tab:rendimiento} muestran
+que todas las configuraciones concurrentes redujeron
+el tiempo de ejecución respecto a la solución secuencial,
+cuyo tiempo fue de 172.671 segundos. El mejor rendimiento se obtuvo utilizando 22 hilos,
+con un tiempo de ejecución de 70.826 segundos y una
+tasa de procesamiento de aproximadamente 465,185
+registros por segundo. Esto representa una aceleración
+de 2.438 y una reducción del tiempo de ejecución
+del 58.98\%.
+
+Sin embargo, como se observa en la
+figura~\ref{fig:tiempos}, el incremento en el número
+de hilos no produjo una mejora sostenida del rendimiento.
+Entre las configuraciones evaluadas, ninguna superó
+el rendimiento obtenido con 22 hilos. El comportamiento no monótono de la aceleración puede
+estar relacionado con las limitaciones inherentes a la
+implementación concurrente. En particular, la división
+del archivo original y la generación de archivos
+temporales constituyen operaciones secuenciales que
+introducen un costo adicional de procesamiento. Asimismo, los trabajadores comparten los recursos de
+almacenamiento y escritura. Aunque las operaciones de
+lectura, validación y filtrado pueden ejecutarse
+concurrentemente, la escritura sincronizada de los
+registros introduce regiones de exclusión mutua que
+pueden generar contención entre los hilos.
+
+Por otra parte, incrementar el número de hilos por
+encima del número de procesadores lógicos disponibles
+puede aumentar la sobrecarga asociada a la planificación
+de hilos y los cambios de contexto. Estos factores pueden limitar la aceleración obtenida
+al incrementar el número de hilos. No obstante, debido
+a que no se realizaron mediciones independientes de
+cada etapa, no es posible determinar la contribución
+individual de estos factores al tiempo total.
+
+Una limitación de la evaluación experimental es que
+se realizó una única ejecución por configuración,
+por lo que no se dispone de estimaciones de la
+variabilidad de los tiempos de procesamiento. En consecuencia, la configuración de 22 hilos se
+identifica como aquella que presentó el mejor
+rendimiento entre las configuraciones evaluadas,
+sin que esto implique que constituya un óptimo
+general para cualquier equipo o conjunto de datos.
 
 % ---------- Analisis de datos ----------
-\section{An\'alisis de datos}
+\section{Análisis de datos}
 
-Como resultados estad\'isticos se espera obtener el top 3 de sustancias
-y la serie por a\~no de cada una. \pend{Agregar los resultados cuando
-est\'en las corridas}
+El análisis estadístico se centra en la identificación
+de las tres sustancias primarias con mayor número de
+admisiones durante el periodo 2006--2023, así como en
+la caracterización de su evolución temporal. Sea $f_i(t)$ la frecuencia absoluta de admisiones
+asociadas a la sustancia $i$ durante el año $t$.
+La frecuencia acumulada durante el periodo de estudio
+se define como
+
+\[
+F_i = \sum_{t=2006}^{2023} f_i(t).
+\]
+
+A partir de esta cantidad se identifican las tres
+sustancias con mayor frecuencia acumulada. Por otra parte, la frecuencia relativa anual se define
+como
+
+\[
+p_i(t) = \frac{f_i(t)}{\sum_j f_j(t)},
+\]
+
+donde el denominador corresponde al total de registros
+aceptados durante el año $t$. El análisis de ambas cantidades permite estudiar tanto
+la evolución del número de admisiones como los cambios
+en la participación relativa de cada sustancia.
 
 \begin{figure}[ht]
   \centering
@@ -324,18 +440,37 @@ est\'en las corridas}
   \label{fig:sustancias}
 \end{figure}
 
-\porredactar{Los datos de \texttt{datos/frecuencias\_por\_anio.csv} se
-calcularon del CSV completo para tener la gr\'afica lista y tienen el
-mismo formato que genera
-\texttt{Estadigrafo.guardarFrecuenciasPorAnio}; al correr el programa,
-sustituir el archivo por el que genere su versi\'on final (la gr\'afica
-se actualiza sola). Sus totales coinciden con el codebook: alcohol
-11,526,593; hero\'ina 6,051,662; marihuana 4,666,279.
-Escribir la interpretaci\'on: qu\'e sustancias forman el top 3, c\'omo
-cambia su peso de 2006 a 2023 y qu\'e lectura cr\'itica hacen
-(el enunciado dice que ning\'un an\'alisis tiene sentido sin ella).
-Pueden agregar otras gr\'aficas con las columnas que filtren
-(edad, sexo, regi\'on).}
+Las tres sustancias primarias con mayor frecuencia
+acumulada durante el periodo 2006--2023 fueron el alcohol,
+la heroína y la marihuana, con 11,526,593, 6,051,662
+y 4,666,279 admisiones, respectivamente.
+
+Al comparar los años inicial y final del periodo de
+estudio, se observa una disminución en la participación
+relativa de las tres sustancias. El alcohol pasó del
+39.80\% al 35.70\%, manteniendo una participación
+predominante. Por su parte, la marihuana presentó
+una disminución del 16.07\% al 9.28\%, mientras que
+la heroína pasó del 13.83\% al 13.32\%.
+
+Estos resultados sugieren cambios en la composición
+de las admisiones a tratamiento durante el periodo
+estudiado. Sin embargo, las sustancias con mayor
+frecuencia acumulada no necesariamente coinciden
+con aquellas de mayor frecuencia en cada año.
+
+Es importante señalar que las frecuencias analizadas
+representan admisiones a tratamiento y no directamente
+la prevalencia del consumo de sustancias en la población.
+Factores como la disponibilidad de servicios de
+tratamiento, las políticas públicas y la cobertura
+del sistema de registro pueden influir en los
+resultados observados.
+
+Por lo tanto, el análisis permite caracterizar
+patrones temporales en las admisiones registradas,
+pero no establecer relaciones causales ni inferir
+directamente cambios en el consumo poblacional.
 
 % ---------- Conclusiones ----------
 \section{Conclusiones}

@@ -9,6 +9,6 @@
 \contentsline {section}{\numberline {6}Soluci\'on concurrente}{5}{section.6}%
 \contentsline {section}{\numberline {7}Uso del programa}{6}{section.7}%
 \contentsline {section}{\numberline {8}Evaluaci\'on}{6}{section.8}%
-\contentsline {section}{\numberline {9}An\'alisis de datos}{7}{section.9}%
-\contentsline {section}{\numberline {10}Conclusiones}{8}{section.10}%
-\contentsline {section}{\numberline {A}Diccionario de datos}{8}{appendix.A}%
+\contentsline {section}{\numberline {9}Análisis de datos}{8}{section.9}%
+\contentsline {section}{\numberline {10}Conclusiones}{10}{section.10}%
+\contentsline {section}{\numberline {A}Diccionario de datos}{10}{appendix.A}%
