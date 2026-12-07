@@ -88,17 +88,14 @@
   \item CASEID: Identificador del registro
   \item ADMYR: Año de admisión
   \item SUB1:	Sustancia primaria
-  \item AGE: Grupo de edad
-  \item SEX: Sexo
 }
 
 % Objetivos
 \newcommand{\ObjetivoGeneral}{Desarrollar una aplicación secuencial y concurrente en Java para el procesamiento de grandes volúmenes de registros de admisiones a tratamiento por consumo de sustancias.}
 \newcommand{\ObjetivosEspecificos}{%
-  \item Obtener el top 3 de patrones de consumo con m\'as admisiones.
-  \item Describir su evoluci\'on temporal a lo largo del periodo.
-  \item Comparar el rendimiento de la soluci\'on secuencial contra la
-        concurrente.
+  \item Identificar las tres sustancias primarias con mayor número de admisiones durante el periodo de estudio.
+  \item Caracterizar su evolución temporal mediante las frecuencias absolutas y relativas anuales.  
+  \item Comparar el rendimiento de las soluciones secuencial y concurrente, identificando el número de hilos que ofrece el mejor rendimiento entre las configuraciones evaluadas.
 }
 
 % Resultados: una fila por numero de hilos
@@ -154,37 +151,123 @@
 }
 
 \newcommand{\DiagramaSecuencial}{%
-  \begin{tikzpicture}[node distance=9mm]
-    \node[dato]              (csv) {Archivo\\TEDS-A};
-    \node[caja, right=of csv] (lec) {Lectura\\l\'inea por l\'inea};
-    \node[caja, right=of lec] (fil) {Filtrado\\y conteo};
-    \node[caja, right=of fil] (esc) {Escritura\\de resultados};
-    \node[dato, right=of esc] (out) {Archivo\\de salida};
-    \draw[flecha] (csv) -- (lec);
-    \draw[flecha] (lec) -- (fil);
-    \draw[flecha] (fil) -- (esc);
-    \draw[flecha] (esc) -- (out);
-  \end{tikzpicture}%
+ \begin{tikzpicture}[node distance=7mm]
+ 	
+ 	\node[dato] (csv) {Archivo\\CSV};
+ 	\node[caja, right=of csv] (lec) {Lectura\\l\'inea por l\'inea};
+ 	\node[caja, right=of lec] (val) {Validaci\'on\\estructural};
+ 	\node[caja, right=of val] (fil) {Filtrado};
+ 	\node[caja, right=of fil] (sel) {Selecci\'on\\de columnas};
+ 	
+ 	\node[dato, below=of val] (log) {Log de\\errores};
+ 	\node[dato, below=of fil] (des) {Registros\\descartados};
+ 	\node[caja, below=of sel] (esc) {Escritura\\y conteo};
+ 	
+ 	\node[dato, below=of esc] (out) {Archivo\\de salida};
+ 	\node[dato, left=of out] (est) {Estad\'isticas};
+ 	
+ 	% Flujo principal
+ 	\draw[flecha] (csv) -- (lec);
+ 	\draw[flecha] (lec) -- (val);
+ 	\draw[flecha] (val) -- (fil);
+ 	\draw[flecha] (fil) -- (sel);
+ 	\draw[flecha] (sel) -- (esc);
+ 	\draw[flecha] (esc) -- (out);
+ 	\draw[flecha] (esc.west) -| (est.north);
+ 	
+ 	% Registros invalidos y descartados
+ 	\draw[flecha] (val) --
+ 	node[right, font=\scriptsize] {Inv\'alido} (log);
+ 	
+ 	\draw[flecha] (fil) --
+ 	node[right, font=\scriptsize] {No cumple} (des);
+ 	
+ 	\draw[flecha, dashed] (lec.south) |- (log.west);
+ 	
+ \end{tikzpicture}%
 }
 
 \newcommand{\DiagramaConcurrente}{%
-  \begin{tikzpicture}[node distance=7mm and 16mm]
-    \node[dato]                      (csv) {Archivo\\TEDS-A};
-    \node[jefe, right=of csv]        (man) {Manager\\divisi\'on din\'amica};
-    \node[obrero, right=of man, yshift=11mm]  (w1) {Worker 1};
-    \node[obrero, right=of man]               (w2) {Worker 2};
-    \node[obrero, right=of man, yshift=-11mm] (wn) {Worker $n$};
-    \node[caja, right=of w2]         (red) {Combinaci\'on\\de resultados};
-    \node[draw, dashed, thick, inner sep=2mm, fit=(w1)(w2)(wn),
-          label={[font=\scriptsize]above:Pool de hilos}] (pool) {};
-    \draw[flecha] (csv) -- (man);
-    \draw[flecha] (man) -- (w1.west);
-    \draw[flecha] (man) -- (w2.west);
-    \draw[flecha] (man) -- (wn.west);
-    \draw[flecha] (w1.east) -- (red);
-    \draw[flecha] (w2.east) -- (red);
-    \draw[flecha] (wn.east) -- (red);
-  \end{tikzpicture}%
+	 \begin{tikzpicture}[node distance=7mm and 10mm]
+	 	
+	 	% Entrada y coordinacion
+	 	\node[dato] (csv) {Archivo\\CSV};
+	 	\node[jefe, right=of csv] (man)
+	 	{Manager\\Divisi\'on din\'amica};
+	 	
+	 	% Fragmentos temporales
+	 	\node[dato, right=of man, yshift=13mm] (f1)
+	 	{Fragmento 1};
+	 	\node[dato, right=of man] (f2)
+	 	{Fragmento 2};
+	 	\node[dato, right=of man, yshift=-13mm] (fn)
+	 	{Fragmento $n$};
+	 	
+	 	% Workers
+	 	\node[obrero, right=of f1] (w1)
+	 	{Worker 1\\Estadigrafo 1};
+	 	\node[obrero, right=of f2] (w2)
+	 	{Worker 2\\Estadigrafo 2};
+	 	\node[obrero, right=of fn] (wn)
+	 	{Worker $n$\\Estadigrafo $n$};
+	 	
+	 	% Consolidacion
+	 	\node[caja, right=of w2] (red)
+	 	{Manager\\Consolidaci\'on};
+	 	\node[dato, below=of red] (est)
+	 	{Estad\'isticas};
+	 	
+	 	% Agrupacion de fragmentos
+	 	\node[draw, dashed, inner sep=2mm,
+	 	fit=(f1)(f2)(fn),
+	 	label={[font=\scriptsize]above:Carpeta temporal}]
+	 	(temp) {};
+	 	
+	 	% Pool de hilos
+	 	\node[draw, dashed, thick, inner sep=2mm,
+	 	fit=(w1)(w2)(wn),
+	 	label={[font=\scriptsize]above:Pool de hilos}]
+	 	(pool) {};
+	 	
+	 	% Recursos compartidos
+	 	\node[caja, below=12mm of pool, xshift=-19mm] (writer)
+	 	{CSVWriter\\Sincronizado};
+	 	\node[caja, below=12mm of pool, xshift=19mm] (logger)
+	 	{ErrorLogger\\Sincronizado};
+	 	
+	 	% Archivos resultantes
+	 	\node[dato, below=of writer] (out)
+	 	{Archivo\\de salida};
+	 	\node[dato, below=of logger] (log)
+	 	{Log de\\errores};
+	 	
+	 	% Division del archivo
+	 	\draw[flecha] (csv) -- (man);
+	 	\draw[flecha] (man) -- (f1.west);
+	 	\draw[flecha] (man) -- (f2.west);
+	 	\draw[flecha] (man) -- (fn.west);
+	 	
+	 	% Asignacion de fragmentos
+	 	\draw[flecha] (f1) -- (w1);
+	 	\draw[flecha] (f2) -- (w2);
+	 	\draw[flecha] (fn) -- (wn);
+	 	
+	 	% Consolidacion de resultados
+	 	\draw[flecha] (w1.east) -- (red);
+	 	\draw[flecha] (w2.east) -- (red);
+	 	\draw[flecha] (wn.east) -- (red);
+	 	\draw[flecha] (red) -- (est);
+	 	
+	 	% Escritura compartida
+	 	\draw[flecha] (pool.south) -- ++(0,-4mm)
+	 	-| (writer.north);
+	 	\draw[flecha] (pool.south) -- ++(0,-4mm)
+	 	-| (logger.north);
+	 	
+	 	\draw[flecha] (writer) -- (out);
+	 	\draw[flecha] (logger) -- (log);
+	 	
+	 \end{tikzpicture}%
 }
 
 % ============================================================
@@ -197,22 +280,52 @@
 }
 \newcommand{\DiagramaClases}{%
 \begin{tikzpicture}[node distance=8mm and 12mm]
-  \node[paquete] (comun) {%
-    CSVReader\\ CSVValidator\\ CSVFilter, CSVFilterParser\\
-    ColumnSelector, ColumnSelectorParser\\
-    CSVProcessor\\ CSVWriter (synchronized)\\
-    ErrorLogger (synchronized)\\ ResultadoProcesamiento\\
-    MedidorRendimiento};
-  \node[titpaq, above=1mm of comun] {comun};
-  \node[paquete, right=of comun] (est) {Estadigrafo\\ EstadisticaColumna};
-  \node[titpaq, above=1mm of est] {comun.estadistica};
-  \node[paquete, left=of comun, yshift=12mm] (sec) {Main};
-  \node[titpaq, above=1mm of sec] {secuencial};
-  \node[paquete, left=of comun, yshift=-14mm] (con) {Main\\ DivisorCSV\\ FragmentoCSV};
-  \node[titpaq, above=1mm of con] {concurrente};
-  \draw[flecha, dashed] (sec.east) -- (comun.west |- sec.east);
-  \draw[flecha, dashed] (con.east) -- (comun.west |- con.east);
-  \draw[flecha, dashed] (comun.east |- est.west) -- (est.west);
+	
+	% Paquete común
+	\node[paquete] (comun) {%
+		CSVReader\\
+		CSVParser\\
+		CSVValidator\\
+		CSVFilter, CSVFilterParser\\
+		ColumnSelector, ColumnSelectorParser\\
+		Consulta, Consola\\
+		CSVProcessor\\
+		CSVWriter (synchronized)\\
+		ErrorLogger (synchronized)\\
+		ResultadoProcesamiento\\
+		MedidorRendimiento};
+	\node[titpaq, above=1mm of comun] {comun};
+	
+	% Paquete estadístico
+	\node[paquete, right=of comun] (est) {%
+		Estadigrafo\\
+		EstadisticaColumna};
+	\node[titpaq, above=1mm of est] {comun.estadistica};
+	
+	% Paquete secuencial
+	\node[paquete, left=of comun, yshift=20mm] (sec) {%
+		Main};
+	\node[titpaq, above=1mm of sec] {secuencial};
+	
+	% Paquete concurrente
+	\node[paquete, left=of comun, yshift=-14mm] (con) {%
+		Main\\
+		Manager\\
+		Worker\\
+		DivisorCSV\\
+		FragmentoCSV};
+	\node[titpaq, above=1mm of con] {concurrente};
+	
+	% Dependencias
+	\draw[flecha, dashed]
+	(sec.east) -- (comun.west |- sec.east);
+	
+	\draw[flecha, dashed]
+	(con.east) -- (comun.west |- con.east);
+	
+	\draw[flecha, dashed]
+	(comun.east |- est.west) -- (est.west);
+	
 \end{tikzpicture}%
 }
 
