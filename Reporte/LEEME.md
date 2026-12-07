@@ -1,27 +1,32 @@
-# Reporte y presentación — Proyecto final de Programación Avanzada
+# Reporte y presentación — Proyecto final de Programación Avanzada (Equipo 9)
 
-Proyecto de Overleaf sincronizado con GitHub. En `main.tex` se elige qué PDF se genera:
-`\presentacionfalse` (reporte) o `\presentaciontrue` (diapositivas).
+Esta carpeta es la misma en dos lugares, con el mismo contenido:
+
+- el proyecto de Overleaf **Proyecto_Final_PA** (sincronizado con `quetzalx/Proyecto_Final_PA`), y
+- la carpeta `Reporte/` del repositorio del código (`rogve98/Proyecto-PA`).
+
+En `main.tex` se elige qué PDF se genera: `\presentacionfalse` (reporte) o `\presentaciontrue` (presentación final).
+Compilar con pdfLaTeX.
 
 ## Archivos
 
 | Archivo | Contenido |
 |---|---|
 | `main.tex` | Elige reporte o presentación. |
-| `comun.tex` | Datos del proyecto, tablas, diagramas y gráficas compartidas. **Aquí se llenan nombre del profesor, número de equipo y la tabla de tiempos.** |
-| `portada.tex` | Portada del reporte con los logos de la UNAM y del IIMAS. |
+| `comun.tex` | Datos del proyecto, tablas, diagramas y gráficas que comparten el reporte y la presentación. |
+| `portada.tex` | Portada del reporte (logos UNAM e IIMAS). |
 | `documento_teds.tex` | Reporte. |
-| `presentacion_teds.tex` | Diapositivas (ahora con logos en la portada). |
-| `apendice_diccionario.tex` | Las 62 columnas (`colN`) y los códigos de la sustancia primaria, tomados de `docs/diccionario_datos.md` del repositorio del código. |
+| `apendice_diccionario.tex` | Apéndice: las 62 columnas (`colN`) y los códigos de la sustancia primaria. |
+| `presentacion_teds_final.tex` | Presentación de la exposición: introducción, objetivos, metodología, uso, evaluación, resultados y conclusiones. |
+| `presentacion_teds_inicial.tex` | Presentación del avance (24 de noviembre), se conserva como referencia. |
 | `figuras/` | Escudo de la UNAM y logo del IIMAS. |
-| `datos/frecuencias_por_anio.csv` | Proporción anual por sustancia (mismo formato que `Estadigrafo.guardarFrecuenciasPorAnio`). |
-| `datos/tiempos.csv` | Mediciones de tiempo: `hilos,tiempo_s` (vacío hasta tener las corridas). |
+| `datos/tiempos.csv` | Tiempos medidos con el dataset completo (`hilos,tiempo_s`). |
+| `datos/frecuencias_por_anio.csv` | Frecuencias y proporciones por año y sustancia (`Estadigrafo.guardarFrecuenciasPorAnio`). |
+| `pdf/` | Solo en el repositorio del código: los PDF compilados del reporte y la presentación. |
 
-## Partes que el equipo debe escribir o completar
+Las cifras de la tabla de rendimiento (`\FilasRendimiento`) y de la gráfica de tiempos vienen de la misma corrida, y la presentación las toma de `comun.tex`; si se cambian ahí, cambian en los dos documentos.
 
-- `\pend{...}` → texto rojo entre corchetes: dato corto pendiente (número de equipo, profesor, URLs, valores de la tabla de rendimiento).
-- `\porredactar{...}` → recuadro dorado **POR REDACTAR (equipo)**: lo de adentro es una guía de qué escribir en esa sección, no es texto para el reporte. Al terminar la sección se borra el recuadro.
-- Para la versión final: en `comun.tex` cambiar `\mostrarnotastrue` por `\mostrarnotasfalse` (se ocultan todos los recuadros) y buscar con Ctrl+F que no quede ningún `\pend`.
-- Gráfica de tiempos: llenar `datos/tiempos.csv` y `\FilasRendimiento`, y poner `\tiemposlistostrue` en `comun.tex`.
+## Marcas
 
-Los párrafos que ya existían se dejaron sin cambios.
+- `\pend{...}`: dato pendiente (texto rojo). Ya no queda ninguno.
+- `\porredactar{...}`: recuadro de guía para el equipo. Ya no queda ninguno; `\mostrarnotasfalse` en `comun.tex` los apaga todos.

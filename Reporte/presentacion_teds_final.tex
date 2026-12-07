@@ -1,0 +1,368 @@
+% ============================================================
+%  presentacion_teds_final.tex - Presentacion FINAL (exposicion del 7 de diciembre)
+%  Requiere comun.tex en la misma carpeta.
+%  Compilar con pdfLaTeX.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\input{comun}
+
+% -----------------------------
+% Tema
+% -----------------------------
+\usetheme{metropolis}
+
+
+% -----------------------------
+% Idioma y codificación
+% -----------------------------
+% (inputenc, fontenc y babel ya se cargan en comun.tex; cargarlos
+%  aqui otra vez con otras opciones daba "Option clash for package babel")
+% \usepackage[utf8]{inputenc}
+% \usepackage[T1]{fontenc}
+% \usepackage[spanish,mexico]{babel}
+
+
+% -----------------------------
+% Matemáticas
+% -----------------------------
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+
+% -----------------------------
+% Tipografía (mejor para pdfLaTeX)
+% -----------------------------
+\usepackage{lmodern}
+
+% -----------------------------
+% Gráficos
+% -----------------------------
+\usepackage{svg}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{
+	arrows.meta,
+	positioning,
+	calc,
+	decorations.pathmorphing,
+	matrix
+}
+
+
+
+% -----------------------------
+% Tablas
+% -----------------------------
+\usepackage{booktabs}
+
+% -----------------------------
+% Colores (tema estabilidad)
+% -----------------------------
+\usepackage{xcolor}
+
+\definecolor{stableblue}{RGB}{30,70,140}
+\definecolor{unstablered}{RGB}{200,60,60}
+\definecolor{lightgray}{RGB}{245,245,245}
+
+\definecolor{titlebg}{RGB}{0,45,106}   % azul UNAM
+\definecolor{titlefg}{RGB}{255,255,255}
+\definecolor{blocksoft}{RGB}{245,245,245}
+
+\setbeamercolor{frametitle}{bg=titlebg, fg=titlefg}
+% Azul y oro: la barra de progreso y la linea de la portada de
+% metropolis son naranjas por defecto
+\setbeamercolor{progress bar}{fg=oroUNAM, bg=oroUNAM!25}
+\setbeamercolor{title separator}{fg=oroUNAM}
+\setbeamercolor{alerted text}{fg=oroUNAM!80!black}
+\setbeamercolor{title}{fg=titlebg}
+\setbeamercolor{structure}{fg=titlebg}
+
+\setbeamercolor{block title}{bg=titlebg!15, fg=black}
+\setbeamercolor{block body}{bg=blocksoft}
+
+\setbeamercolor{block title example}{bg=stableblue!20}
+\setbeamercolor{block body example}{bg=lightgray}
+
+\setbeamercolor{block title alerted}{bg=unstablered!20}
+
+% -----------------------------
+% Entornos matemáticos
+% -----------------------------
+\theoremstyle{plain}
+\newtheorem{proposición}{Proposición}
+\newtheorem{teorema}{Teorema}
+
+\theoremstyle{definition}
+\newtheorem{definición}{Definición}
+\newtheorem{ejemplo}{Ejemplo}
+\setbeamertemplate{navigation symbols}{}
+
+% Tamano de las graficas de comun.tex dentro de las diapositivas
+\pgfplotsset{
+  grafica tiempos/.style={width=\linewidth, height=0.52\textheight,
+    label style={font=\footnotesize}, tick label style={font=\scriptsize}},
+  grafica sustancias/.style={width=\linewidth, height=0.56\textheight,
+    label style={font=\footnotesize}, tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.5,-0.42)}}}}
+
+\title[\TituloCorto]{\Titulo}
+\author[Equipo]{\Integrantes}
+\institute[UNAM]{\Materia\\ \Programa}
+\date{\Fecha}
+\titlegraphic{%
+  \includegraphics[height=1.4cm]{figuras/escudo_unam.png}\hfill
+  \includegraphics[height=1.4cm]{figuras/logo_iimas.png}}
+
+\begin{document}
+
+% ---------- 1. Portada ----------
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ---------- 2. Definicion del problema ----------
+\begin{frame}{Definici\'on del problema}
+  \begin{itemize}
+    \item Las \textbf{admisiones a tratamiento} por consumo de sustancias
+          se registran a\~no con a\~no y forman un archivo de decenas de
+          millones de l\'ineas.
+    \item Leer, filtrar y resumir ese volumen con un solo hilo deja sin
+          usar la mayor parte de los n\'ucleos del equipo.
+    \item \textbf{Pregunta:} ?`cu\'anto se reduce el tiempo de
+          procesamiento al dividir el trabajo entre varios hilos en Java?
+  \end{itemize}
+\end{frame}
+
+% ---------- 3. Dataset ----------
+\begin{frame}{Dataset}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \TablaDataset
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Variables principales}
+      \begin{itemize}
+        \VariablesPrincipales
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 4. Objetivos ----------
+\begin{frame}{Objetivos}
+  \textbf{Objetivo general}\\
+  \ObjetivoGeneral
+
+  \medskip
+  \textbf{Objetivos específicos}
+  \begin{enumerate}
+    \ObjetivosEspecificos
+  \end{enumerate}
+\end{frame}
+
+% ---------- 5. Metodologia: organizacion ----------
+\begin{frame}{Metodolog\'ia: organizaci\'on del programa}
+  \centering
+  \resizebox{!}{0.62\textheight}{\DiagramaClases}
+
+  \medskip
+  \small
+  Las dos aplicaciones comparten el paquete \texttt{comun}; su motor es
+  \texttt{CSVProcessor} (lectura, validaci\'on, filtrado, selecci\'on de
+  columnas, escritura y registro de errores).
+\end{frame}
+
+% ---------- 6. Solucion secuencial ----------
+\begin{frame}{Metodolog\'ia: soluci\'on secuencial}
+  \centering
+  \resizebox{0.95\linewidth}{!}{\DiagramaSecuencial}
+
+  \medskip
+  \begin{itemize}\small
+    \item Un solo hilo recorre el archivo de principio a fin, sin cargarlo
+          completo en memoria.
+    \item Los registros inv\'alidos van al log con su l\'inea original y el
+          motivo; los que no cumplen el criterio se descartan.
+    \item Es la \textbf{l\'inea base} para medir el \emph{speedup}.
+  \end{itemize}
+\end{frame}
+
+% ---------- 7. Solucion concurrente ----------
+\begin{frame}{Metodolog\'ia: soluci\'on concurrente (Manager--Worker)}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\DiagramaConcurrente}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}\footnotesize
+        \item \texttt{DivisorCSV} parte el archivo en $n$ fragmentos (por
+              defecto, los procesadores disponibles) en una carpeta temporal
+              que se borra al final.
+        \item Pool de tama\~no fijo (\texttt{ExecutorService}): un
+              \texttt{Worker} por fragmento.
+        \item \texttt{CSVWriter} y \texttt{ErrorLogger} compartidos, con
+              m\'etodos \texttt{synchronized}: una sola salida y un solo log.
+        \item Cada \texttt{Worker} tiene su propio \texttt{Estadigrafo}; el
+              \texttt{Manager} los une con \texttt{combinar()}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 8. Uso del programa ----------
+\begin{frame}{Uso del programa}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \small
+      \begin{itemize}
+        \item Columnas: \texttt{1,20,25} o \texttt{*} (todas).
+        \item Criterio: \texttt{col}$N$ \textit{operador} \textit{valor}.
+        \item Operadores: \texttt{=}, \texttt{!=}, \texttt{>}, \texttt{<},
+              \texttt{>=}, \texttt{<=}.
+        \item \texttt{col25} es \texttt{SUB1} (sustancia primaria).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}llr@{}}
+        \toprule
+        Columnas & Criterio & Aceptados \\
+        \midrule
+        \texttt{*}          & \texttt{col25 = 2} & 11,526,593 \\
+        \texttt{1,15,20,25} & \texttt{col25 = 5} & 6,051,662 \\
+        \texttt{1,20,25}    & \texttt{col25 = 4} & 4,666,279 \\
+        \midrule
+        \texttt{1,2,25}     & \texttt{col25 > 0} & 31,493,978 \\
+        \bottomrule
+      \end{tabular}
+
+      \medskip
+      Las tres primeras coinciden con las frecuencias del codebook; la
+      \'ultima es la consulta del experimento.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 9. Evaluacion ----------
+\begin{frame}{Evaluaci\'on}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{M\'etricas}
+      \medskip
+
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{lc}
+        \toprule
+        Tiempo secuencial  & $T_{\mathrm{sec}}$ \\
+        Tiempo con $n$ hilos & $T_n$ \\
+        Registros por segundo & $R(n)=N/T_n$ \\
+        \emph{Speedup}     & $S(n)=T_{\mathrm{sec}}/T_n$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Configuraci\'on experimental}
+      \begin{itemize}\footnotesize
+        \item Dataset completo: 32,947,133 registros (4.89 GB).
+        \item Columnas \texttt{1,2,25}, criterio \texttt{col25 > 0}.
+        \item $n \in \{22, 44, 66, 88, 110, 132\}$ (m\'ultiplos de los
+              procesadores l\'ogicos).
+        \item Intel Core Ultra 7 155H (16 n\'ucleos, 22 l\'ogicos),
+              15.52 GB RAM, SSD, Windows, Java 25.
+        \item Una ejecuci\'on por configuraci\'on.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \begin{block}{Hip\'otesis computacional}
+    La concurrencia reducir\'a el tiempo de procesamiento, con una
+    aceleraci\'on limitada por los costos de sincronizaci\'on y acceso a
+    disco.
+  \end{block}
+\end{frame}
+
+% ---------- 10. Resultados: rendimiento ----------
+\begin{frame}{Resultados: rendimiento}
+  \begin{columns}[c]
+    \begin{column}{0.40\textwidth}
+      \centering\footnotesize
+      \TablaRendimiento
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      \GraficaTiempos
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \begin{itemize}\small
+    \item Mejor configuraci\'on: \textbf{22 hilos}, 70.8 s frente a 172.7 s
+          ($S = 2.44$, 59\,\% menos tiempo).
+    \item M\'as hilos no mejoran: divisi\'on secuencial del archivo,
+          escritura sincronizada y cambios de contexto.
+  \end{itemize}
+\end{frame}
+
+% ---------- 11. Resultados: analisis de datos ----------
+\begin{frame}{Resultados: an\'alisis de datos}
+  \begin{columns}[c]
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \textbf{Top 3, 2006--2023}
+
+      \smallskip
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Sustancia & Admisiones \\
+        \midrule
+        Alcohol   & 11,526,593 \\
+        Hero\'ina & 6,051,662 \\
+        Marihuana & 4,666,279 \\
+        \bottomrule
+      \end{tabular}
+
+      \medskip
+      \textbf{Proporci\'on 2006 $\to$ 2023}
+      \begin{itemize}
+        \item Alcohol: 39.80\,\% $\to$ 35.70\,\%
+        \item Hero\'ina: 13.83\,\% $\to$ 13.32\,\%
+        \item Marihuana: 16.07\,\% $\to$ 9.28\,\%
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+      \centering
+      \GraficaSustancias
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \footnotesize Son admisiones a tratamiento, no prevalencia del consumo en
+  la poblaci\'on.
+\end{frame}
+
+% ---------- 12. Conclusiones ----------
+\begin{frame}{Conclusiones}
+  \begin{itemize}\small
+    \item Las dos soluciones procesan el archivo completo con columnas y
+          criterio configurables, y dan los mismos resultados.
+    \item La versi\'on concurrente redujo el tiempo de 172.7 s a 70.8 s con
+          22 hilos; aumentar los hilos no garantiza m\'as rendimiento.
+    \item Alcohol, hero\'ina y marihuana concentran la mayor parte de las
+          admisiones; la participaci\'on de las tres baj\'o entre 2006 y 2023.
+    \item Limitaciones: una sola ejecuci\'on por configuraci\'on y sin medir
+          cada etapa por separado.
+    \item Trabajo futuro: m\'as configuraciones y repeticiones, otras
+          estrategias de divisi\'on y escritura, e hilos virtuales.
+  \end{itemize}
+\end{frame}
+
+% ---------- 13. Cierre ----------
+\begin{frame}[standout]
+  ?`Preguntas?
+\end{frame}
+
+\end{document}

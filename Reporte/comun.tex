@@ -35,7 +35,7 @@
 %  (Buscar "porredactar" y "pend" en Overleaf con Ctrl+F.)
 % ============================================================
 \newif\ifmostrarnotas
-\mostrarnotastrue   % <-- cambiar a \mostrarnotasfalse para entregar
+\mostrarnotasfalse  % sin recuadros de guia (version final)
 
 % Grafica de tiempos: poner \tiemposlistostrue cuando datos/tiempos.csv
 % ya tenga las mediciones reales (columnas: hilos,tiempo_s).
@@ -75,7 +75,7 @@
 \newcommand{\Posgrado}{Posgrado en Ciencia e Ingenier\'ia de la Computaci\'on}
 \newcommand{\Especializacion}{Especializaci\'on en C\'omputo de Alto Rendimiento}
 \newcommand{\Semestre}{Semestre 2027-1}
-\newcommand{\Equipo}{Equipo \textit{Maestros del Cristal}}
+\newcommand{\Equipo}{Equipo 9: \textit{Maestros del Cristal}}
 \newcommand{\Profesor}{Dra. María Elena Lárraga Ramírez \\
                        Dr. Fernando Reyes Gómez}
 \newcommand{\Lugar}{Ciudad de M\'exico}
@@ -83,7 +83,7 @@
 % Dataset
 \newcommand{\Periodo}{2006--2023}
 \newcommand{\Registros}{32,947,133}
-\newcommand{\Formato}{CSV, 4.6 GB}
+\newcommand{\Formato}{CSV, 4.89 GB}
 \newcommand{\VariablesPrincipales}{%
   \item CASEID: Identificador del registro
   \item ADMYR: Año de admisión
@@ -335,6 +335,10 @@
 % ============================================================
 %  GRAFICAS (leen los archivos de la carpeta datos/)
 % ============================================================
+% Estilos que la presentacion puede cambiar para ajustar el tamano de
+% las graficas (en el reporte se quedan vacios).
+\pgfplotsset{grafica tiempos/.style={}, grafica sustancias/.style={}}
+
 % Tiempo vs. numero de hilos: datos/tiempos.csv (hilos,tiempo_s)
 \newcommand{\GraficaTiempos}{%
 \iftiemposlistos
@@ -342,7 +346,7 @@
   \begin{axis}[width=0.8\linewidth, height=6cm,
       xlabel={N\'umero de hilos (subarchivos)}, ylabel={Tiempo (s)},
       grid=major, grid style={gray!25}, xtick=data,
-      every axis plot/.append style={thick}]
+      every axis plot/.append style={thick}, grafica tiempos]
     \addplot[color=azulUNAM, mark=*]
       table[x=hilos, y=tiempo_s, col sep=comma] {datos/tiempos.csv};
   \end{axis}
@@ -374,7 +378,7 @@
       y tick label style={/pgf/number format/.cd, fixed, use comma},
       grid=major, grid style={gray!25},
       legend style={font=\footnotesize, at={(0.5,-0.32)}, anchor=north,
-        legend columns=3, draw=none}]
+        legend columns=3, draw=none}, grafica sustancias]
     \curvaSustancia{2}{azulUNAM}{Alcohol}
     \curvaSustancia{5}{oroUNAM}{Hero\'ina}
     \curvaSustancia{4}{azulUNAM!45}{Marihuana/hach\'is}
