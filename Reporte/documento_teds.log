@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.9)  6 DEC 2026 18:48
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.9)  6 DEC 2026 18:55
 entering extended mode
  \write18 enabled.
  %&-line parsing enabled.
@@ -4984,13 +4984,13 @@ NOTE: coordinate (2023,3Y0.0e0]) has been dropped because it is unbounded (in y
 NOTE: coordinate (2023,3Y0.0e0]) has been dropped because it is unbounded (in y
 ). (see also unbounded coords=jump). 
 [9]
-Underfull \hbox (badness 1616) in paragraph at lines 491--494
+Underfull \hbox (badness 1616) in paragraph at lines 524--527
 []\T1/cmr/m/n/10.95 Oracle. \T1/cmr/m/it/10.95 Ja-va Plat-form, Stan-dard Edi-t
 ion API Spe-ci-fi-ca-tion \T1/cmr/m/n/10.95 (pa-que-tes \T1/cmtt/m/n/10.95 java
 .nio.file \T1/cmr/m/n/10.95 y
  []
 
-(apendice_diccionario.tex [10]) [11] [12] (documento_teds.aux
+(apendice_diccionario.tex [10] [11]) [12] (documento_teds.aux
 LaTeX Info: Redefining \. on input line 8.
 LaTeX Info: Redefining \% on input line 8.
 )
@@ -5002,11 +5002,11 @@ Package rerunfilecheck Info: File `documento_teds.out' has not changed.
 (rerunfilecheck)             Checksum: AAB5D3BD8FB9D8AD88156BEA2D8EA471;1820.
  ) 
 Here is how much of TeX's memory you used:
- 37251 strings out of 467310
- 895714 string characters out of 5401842
- 1442823 words of memory out of 5000000
- 66089 multiletter control sequences out of 15000+600000
- 648349 words of font info for 77 fonts, out of 8000000 for 9000
+ 37231 strings out of 467310
+ 895276 string characters out of 5401842
+ 1439823 words of memory out of 5000000
+ 66071 multiletter control sequences out of 15000+600000
+ 646829 words of font info for 75 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  107i,19n,110p,751b,2174s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/c
@@ -5030,18 +5030,16 @@ Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts/type1/public/cm-super/sfrm109
 5.pfb><C:/Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts/type1/public/cm-sup
 er/sfrm1200.pfb><C:/Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts/type1/pub
 lic/cm-super/sfrm1440.pfb><C:/Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts
-/type1/public/cm-super/sfss1000.pfb><C:/Users/Rodrigo/AppData/Local/Programs/Mi
-KTeX/fonts/type1/public/cm-super/sfsx0900.pfb><C:/Users/Rodrigo/AppData/Local/P
-rograms/MiKTeX/fonts/type1/public/cm-super/sfsx1000.pfb><C:/Users/Rodrigo/AppDa
-ta/Local/Programs/MiKTeX/fonts/type1/public/cm-super/sfti1095.pfb><C:/Users/Rod
-rigo/AppData/Local/Programs/MiKTeX/fonts/type1/public/cm-super/sftt0900.pfb><C:
-/Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts/type1/public/cm-super/sftt10
-00.pfb><C:/Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts/type1/public/cm-su
-per/sftt1095.pfb><C:/Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts/type1/pu
-blic/cm-super/sfxc1200.pfb>
-Output written on documento_teds.pdf (13 pages, 770108 bytes).
+/type1/public/cm-super/sfsx0900.pfb><C:/Users/Rodrigo/AppData/Local/Programs/Mi
+KTeX/fonts/type1/public/cm-super/sfti1095.pfb><C:/Users/Rodrigo/AppData/Local/P
+rograms/MiKTeX/fonts/type1/public/cm-super/sftt0900.pfb><C:/Users/Rodrigo/AppDa
+ta/Local/Programs/MiKTeX/fonts/type1/public/cm-super/sftt1000.pfb><C:/Users/Rod
+rigo/AppData/Local/Programs/MiKTeX/fonts/type1/public/cm-super/sftt1095.pfb><C:
+/Users/Rodrigo/AppData/Local/Programs/MiKTeX/fonts/type1/public/cm-super/sfxc12
+00.pfb>
+Output written on documento_teds.pdf (13 pages, 744244 bytes).
 PDF statistics:
- 307 PDF objects out of 1000 (max. 8388607)
+ 300 PDF objects out of 1000 (max. 8388607)
  46 named destinations out of 1000 (max. 500000)
  127 words of extra memory for PDF output out of 10000 (max. 10000000)
 

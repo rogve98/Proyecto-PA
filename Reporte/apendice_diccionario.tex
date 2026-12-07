@@ -5,7 +5,22 @@
 % ============================================================
 \section{Diccionario de datos}\label{ap:diccionario}
 
-\porredactar{Escribir uno o dos p\'arrafos propios que presenten este ap\'endice: de d\'onde sale la informaci\'on (codebook de SAMHSA), que el n\'umero $N$ es el que se usa en el criterio de b\'usqueda como \texttt{col}$N$ y que el c\'odigo $-9$ indica dato faltante.}
+El presente apéndice contiene el diccionario de variables
+del conjunto de datos TEDS-A correspondiente al periodo
+2006--2023. La información se obtuvo del diccionario de
+datos (\emph{codebook}) publicado por la Substance Abuse
+and Mental Health Services Administration (SAMHSA).
+Su propósito es facilitar la identificación e interpretación
+de las variables utilizadas durante el procesamiento.
+
+El índice $N$ indica la posición de cada variable dentro
+del archivo CSV y permite especificar los criterios de
+búsqueda mediante la expresión \texttt{colN}. Por ejemplo,
+\texttt{col25} corresponde a la variable \texttt{SUB1},
+que identifica la sustancia primaria asociada a cada
+admisión. Asimismo, el código $-9$ representa un dato
+faltante, por lo que no debe interpretarse como una
+categoría válida de la variable.
 
 {\small
 \begin{longtable}{@{}r l p{0.52\textwidth} l@{}}

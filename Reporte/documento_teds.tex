@@ -475,10 +475,43 @@ directamente cambios en el consumo poblacional.
 % ---------- Conclusiones ----------
 \section{Conclusiones}
 
-\porredactar{Conclusiones del equipo: si se cumplieron los objetivos,
-qu\'e se aprendi\'o sobre concurrencia en Java, limitaciones y
-posibles mejoras (por ejemplo, comparar con hilos virtuales, que el
-enunciado deja como opcional).}
+Se desarrollaron dos soluciones en Java, una secuencial
+y otra concurrente, capaces de procesar archivos CSV
+de grandes dimensiones mediante criterios de búsqueda
+y selección de columnas configurables por el usuario.
+
+Los resultados experimentales muestran que la implementación
+concurrente permitió reducir considerablemente el tiempo
+de procesamiento. La configuración de 22 hilos presentó
+el mejor rendimiento entre las configuraciones evaluadas,
+alcanzando una aceleración de 2.438 y una reducción del
+tiempo de ejecución del 58.98\% respecto a la solución
+secuencial.
+
+El desarrollo del proyecto permitió comprender la importancia
+de la descomposición de tareas, la administración de hilos,
+la sincronización de recursos compartidos y la consolidación
+de resultados parciales. Asimismo, se observó que incrementar
+el número de hilos no garantiza una mejora del rendimiento,
+debido a los costos adicionales que introduce la concurrencia.
+
+En cuanto al análisis estadístico, se identificaron el
+alcohol, la heroína y la marihuana como las sustancias
+primarias con mayor frecuencia acumulada durante el periodo
+2006--2023. El análisis de su evolución temporal permitió
+caracterizar cambios en la composición de las admisiones
+a tratamiento, sin que estos resultados puedan interpretarse
+directamente como cambios en la prevalencia del consumo
+de sustancias en la población.
+
+Entre las principales limitaciones del trabajo se encuentran
+la realización de una única ejecución por configuración
+y la ausencia de mediciones independientes de las distintas
+etapas del procesamiento. Como trabajo futuro, se propone ampliar el número de
+configuraciones y repeticiones experimentales, evaluar
+estrategias alternativas de división y escritura de archivos,
+así como comparar el rendimiento de los hilos de plataforma
+con el de los hilos virtuales disponibles en Java.
 
 % ---------- Referencias ----------
 \begin{thebibliography}{9}
@@ -486,11 +519,11 @@ enunciado deja como opcional).}
     Substance Abuse and Mental Health Services Administration (SAMHSA).
     \emph{Treatment Episode Data Set: Admissions (TEDS-A) 2006--2023},
     archivo de uso p\'ublico y codebook.
-    \pend{Agregar la URL de descarga}
+    \url{https://www.samhsa.gov/}
   \bibitem{java}
     Oracle. \emph{Java Platform, Standard Edition API Specification}
     (paquetes \texttt{java.nio.file} y \texttt{java.util.concurrent}).
-    \pend{Agregar versi\'on de Java y URL}
+    \url{https://docs.oracle.com/javase/8/docs/api/}
 \end{thebibliography}
 
 % ---------- Apendices ----------
